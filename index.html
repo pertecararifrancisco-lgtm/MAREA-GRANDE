@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Marea Grande App - Boletín PDF Oficial</title>
+    <title>Marea Grande App</title>
     <style>
         :root {
             --bg-dark: #070b09;
@@ -17,361 +17,108 @@
             --danger: #ef4444;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-        }
-
-        .app-container {
-            width: 100%;
-            max-width: 480px;
-            background-color: var(--bg-dark);
-            min-height: 100vh;
-            padding: 16px;
-            padding-bottom: 40px;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); min-height: 100vh; display: flex; justify-content: center; }
+        .app-container { width: 100%; max-width: 480px; background-color: var(--bg-dark); min-height: 100vh; padding: 16px; padding-bottom: 40px; }
 
         header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-            padding: 4px;
-            border-bottom: 1px solid var(--card-border);
-            padding-bottom: 12px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 16px; padding: 4px; border-bottom: 1px solid var(--card-border); padding-bottom: 12px;
         }
-
         .brand h1 { font-size: 1.2rem; font-weight: 800; }
         .brand span { color: var(--soft-green); }
+        .sport-pill { background: rgba(21, 128, 61, 0.2); border: 1px solid var(--dark-green); color: var(--soft-green); padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; display: none; }
+        .sport-pill.active { display: block; }
 
-        .sport-pill {
-            background: rgba(21, 128, 61, 0.2);
-            border: 1px solid var(--dark-green);
-            color: var(--soft-green);
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 700;
-        }
-
-        .screen {
-            display: none;
-            animation: fadeIn 0.25s ease;
-        }
+        .screen { display: none; animation: fadeIn 0.25s ease; }
         .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 22px;
-            padding: 18px;
-            margin-bottom: 14px;
-        }
-
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-
+        .card { background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 22px; padding: 18px; margin-bottom: 14px; }
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
         .module-card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 20px;
-            padding: 16px;
-            cursor: pointer;
-            transition: 0.2s;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            min-height: 105px;
+            background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px;
+            padding: 16px; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; justify-content: space-between; min-height: 105px;
         }
-
-        .module-card:hover {
-            border-color: var(--dark-green);
-            transform: translateY(-2px);
-        }
-
-        .module-icon {
-            font-size: 1.2rem;
-            margin-bottom: 6px;
-            background: rgba(21, 128, 61, 0.15);
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
+        .module-card:hover { border-color: var(--dark-green); transform: translateY(-2px); }
+        .module-icon { font-size: 1.2rem; margin-bottom: 6px; background: rgba(21, 128, 61, 0.15); width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
         .module-title { font-size: 0.95rem; font-weight: 700; color: var(--text-main); }
         .module-desc { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
 
-        /* ENCUESTA */
         .survey-title { font-size: 1.05rem; font-weight: 700; color: var(--soft-green); margin-bottom: 6px; }
         .survey-desc { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.4; }
 
         input[type="text"], input[type="tel"], select {
-            width: 100%;
-            padding: 13px;
-            border-radius: 12px;
-            border: 1px solid var(--card-border);
-            background-color: #080d0a;
-            color: var(--text-main);
-            font-size: 0.92rem;
-            outline: none;
-            margin-bottom: 12px;
+            width: 100%; padding: 13px; border-radius: 12px; border: 1px solid var(--card-border);
+            background-color: #080d0a; color: var(--text-main); font-size: 0.92rem; outline: none; margin-bottom: 12px;
         }
-
         input:focus, select:focus { border-color: var(--soft-green); }
 
-        .days-selector {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 5px;
-            margin-bottom: 16px;
-        }
-
+        .days-selector { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 16px; }
         .day-toggle {
-            background: #080d0a;
-            border: 1px solid var(--card-border);
-            color: var(--text-muted);
-            padding: 10px 0;
-            border-radius: 8px;
-            text-align: center;
-            font-size: 0.78rem;
-            font-weight: 700;
-            cursor: pointer;
+            background: #080d0a; border: 1px solid var(--card-border); color: var(--text-muted);
+            padding: 10px 0; border-radius: 8px; text-align: center; font-size: 0.78rem; font-weight: 700; cursor: pointer;
         }
-
-        .day-toggle.selected {
-            background: var(--dark-green);
-            color: #fff;
-            border-color: var(--soft-green);
-        }
+        .day-toggle.selected { background: var(--dark-green); color: #fff; border-color: var(--soft-green); }
 
         .btn {
-            width: 100%;
-            padding: 13px;
-            border-radius: 12px;
-            border: none;
-            font-weight: 700;
-            font-size: 0.92rem;
-            cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-            transition: 0.2s;
+            width: 100%; padding: 13px; border-radius: 12px; border: none; font-weight: 700;
+            font-size: 0.92rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; transition: 0.2s;
         }
-
         .btn-primary { background-color: var(--dark-green); color: #ffffff; }
         .btn-outline { background-color: transparent; border: 1px solid var(--card-border); color: var(--text-main); margin-top: 8px; }
 
-        /* CALENDARIO SAMSUNG HEALTH */
-        .calendar-header {
-            font-size: 1.1rem;
-            font-weight: 700;
-            margin-bottom: 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .calendar-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 6px;
-            text-align: center;
-        }
-
+        .calendar-header { font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
         .cal-weekday { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; padding-bottom: 4px; }
-
         .cal-day {
-            aspect-ratio: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            border-radius: 10px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            background-color: #0b120e;
-            border: 1px solid transparent;
+            aspect-ratio: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            border-radius: 10px; font-size: 0.82rem; font-weight: 600; background-color: #0b120e; border: 1px solid transparent;
         }
-
-        .cal-day.scheduled {
-            background-color: rgba(21, 128, 61, 0.25);
-            border-color: var(--dark-green);
-            color: var(--soft-green);
-        }
-
+        .cal-day.scheduled { background-color: rgba(21, 128, 61, 0.25); border-color: var(--dark-green); color: var(--soft-green); }
         .cal-day.today { border: 1.5px solid var(--soft-green); }
-
-        .cal-indicator {
-            font-size: 0.62rem;
-            margin-top: 1px;
-            color: var(--sleep-blue);
-            font-weight: 700;
-        }
+        .cal-indicator { font-size: 0.62rem; margin-top: 1px; color: var(--sleep-blue); font-weight: 700; }
         .cal-indicator.trained { color: var(--soft-green); }
         .cal-indicator.missed { color: var(--danger); }
 
         .calendar-legends {
-            display: flex;
-            justify-content: space-around;
-            margin-top: 14px;
-            padding-top: 10px;
-            border-top: 1px solid var(--card-border);
-            font-size: 0.72rem;
-            color: var(--text-muted);
+            display: flex; justify-content: space-around; margin-top: 14px; padding-top: 10px;
+            border-top: 1px solid var(--card-border); font-size: 0.72rem; color: var(--text-muted);
         }
-
         .legend-item { display: flex; align-items: center; gap: 5px; }
         .legend-dot { width: 7px; height: 7px; border-radius: 50%; }
 
-        /* CHECKIN HOY */
-        .checkin-options {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin: 12px 0;
-        }
-
+        .checkin-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
         .option-btn {
-            padding: 11px;
-            border-radius: 10px;
-            border: 1px solid var(--card-border);
-            background: #080d0a;
-            color: var(--text-main);
-            font-weight: 700;
-            font-size: 0.85rem;
-            cursor: pointer;
-            text-align: center;
+            padding: 11px; border-radius: 10px; border: 1px solid var(--card-border); background: #080d0a;
+            color: var(--text-main); font-weight: 700; font-size: 0.85rem; cursor: pointer; text-align: center;
         }
-
         .option-btn.active-yes { background: rgba(21, 128, 61, 0.25); border-color: var(--soft-green); color: var(--soft-green); }
         .option-btn.active-no { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: var(--danger); }
 
-        /* HÁBITOS */
         .habit-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px;
-            background: #080d0a;
-            border: 1px solid var(--card-border);
-            border-radius: 12px;
-            margin-bottom: 9px;
-            cursor: pointer;
+            display: flex; align-items: center; justify-content: space-between; padding: 12px;
+            background: #080d0a; border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 9px; cursor: pointer;
         }
-
         .habit-item.completed { border-color: var(--dark-green); background: rgba(21, 128, 61, 0.1); }
         .habit-info h4 { font-size: 0.88rem; margin-bottom: 2px; }
         .habit-info p { font-size: 0.72rem; color: var(--text-muted); }
-
         .habit-check {
-            width: 22px;
-            height: 22px;
-            border-radius: 6px;
-            border: 2px solid var(--text-muted);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            font-weight: bold;
-            font-size: 0.8rem;
+            width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--text-muted);
+            display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 0.8rem;
         }
         .habit-item.completed .habit-check { background: var(--dark-green); border-color: var(--soft-green); }
 
-        .back-nav {
-            background: none;
-            border: none;
-            color: var(--soft-green);
-            font-size: 0.85rem;
-            font-weight: 700;
-            cursor: pointer;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
+        .back-nav { background: none; border: none; color: var(--soft-green); font-size: 0.85rem; font-weight: 700; cursor: pointer; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
 
-        /* =========================================================
-           ESTILOS DEL BOLETÍN PDF / VISTA PREVIA TIPO DOCUMENTO WORD
-           ========================================================= */
-        .pdf-preview-box {
-            background: #ffffff;
-            color: #111827;
-            padding: 20px;
-            border-radius: 12px;
-            font-family: Arial, sans-serif;
-            margin-top: 10px;
-        }
-
-        .pdf-header {
-            border-bottom: 2px solid #111827;
-            padding-bottom: 10px;
-            margin-bottom: 15px;
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .pdf-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 15px;
-            font-size: 12px;
-        }
-
-        .pdf-table th, .pdf-table td {
-            border: 1px solid #d1d5db;
-            padding: 6px 8px;
-            text-align: left;
-        }
-
+        .pdf-preview-box { background: #ffffff; color: #111827; padding: 20px; border-radius: 12px; font-family: Arial, sans-serif; margin-top: 10px; }
+        .pdf-header { border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 15px; display: flex; justify-content: space-between; }
+        .pdf-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 12px; }
+        .pdf-table th, .pdf-table td { border: 1px solid #d1d5db; padding: 6px 8px; text-align: left; }
         .pdf-table th { background: #f3f4f6; font-weight: 700; }
-
-        .pdf-bar-bg {
-            width: 100%;
-            background: #e5e7eb;
-            height: 12px;
-            border-radius: 4px;
-            margin: 4px 0 10px 0;
-            overflow: hidden;
-        }
-
-        .pdf-bar-fill {
-            height: 100%;
-            background: #15803d;
-        }
-
-        .pdf-quote {
-            background: #f9fafb;
-            border: 1px solid #e5e7eb;
-            padding: 10px;
-            border-radius: 6px;
-            font-style: italic;
-            font-size: 12px;
-            color: #374151;
-            margin-bottom: 15px;
-        }
+        .pdf-bar-bg { width: 100%; background: #e5e7eb; height: 12px; border-radius: 4px; margin: 4px 0 10px 0; overflow: hidden; }
+        .pdf-bar-fill { height: 100%; background: #15803d; }
+        .pdf-quote { background: #f9fafb; border: 1px solid #e5e7eb; padding: 10px; border-radius: 6px; font-style: italic; font-size: 12px; color: #374151; margin-bottom: 15px; }
 
         @media print {
             body { background: #fff !important; color: #111 !important; display: block; }
@@ -387,16 +134,16 @@
 <div class="app-container">
     <header>
         <div class="brand"><h1>MAREA <span>GRANDE</span></h1></div>
-        <div class="sport-pill" id="headerSportBadge">🏉 Rugby</div>
+        <div class="sport-pill" id="headerSportBadge"></div>
     </header>
 
-    <!-- 1. ENCUESTA INICIAL -->
+    <!-- 1. ENCUESTA INICIAL LIMPIA -->
     <div id="screenOnboarding" class="screen active">
         <div class="card" id="step1">
             <div class="survey-title">Paso 1 de 3: Tu Identidad</div>
             <p class="survey-desc">Ingresá tu nombre y WhatsApp para activar tu cuenta.</p>
             <input type="text" id="inputName" placeholder="Tu Nombre (Ej: Francisco)">
-            <input type="tel" id="inputPhone" placeholder="Tu WhatsApp (Ej: 5492235519836)">
+            <input type="tel" id="inputPhone" placeholder="Tu WhatsApp">
             <button class="btn btn-primary" onclick="siguientePaso(2)">Siguiente pregunta ➔</button>
         </div>
 
@@ -437,7 +184,6 @@
         <div class="card">
             <div class="calendar-header" id="calendarMonthTitle">Noviembre 2026</div>
             <div class="calendar-grid" id="calendarGrid"></div>
-
             <div class="calendar-legends">
                 <div class="legend-item"><div class="legend-dot" style="background:var(--dark-green)"></div> Entrenado</div>
                 <div class="legend-item"><div class="legend-dot" style="background:var(--sleep-blue)"></div> Descanso</div>
@@ -458,36 +204,22 @@
         <div class="dashboard-grid">
             <div class="module-card" onclick="abrirSeccion('screenHabits')">
                 <div class="module-icon">⚡</div>
-                <div>
-                    <div class="module-title">Hábitos</div>
-                    <div class="module-desc" id="dashHabitsStatus">0/5 completados</div>
-                </div>
+                <div><div class="module-title">Hábitos</div><div class="module-desc" id="dashHabitsStatus">0/5 completados</div></div>
             </div>
-
             <div class="module-card" onclick="abrirSeccion('screenReports')">
                 <div class="module-icon">📄</div>
-                <div>
-                    <div class="module-title">Boletín PDF</div>
-                    <div class="module-desc">Reporte Formal</div>
-                </div>
+                <div><div class="module-title">Boletín PDF</div><div class="module-desc">Reporte Formal</div></div>
             </div>
         </div>
 
         <div class="dashboard-grid">
             <div class="module-card" onclick="abrirSeccion('screenProfile')">
                 <div class="module-icon">⚙️</div>
-                <div>
-                    <div class="module-title">Mi Perfil</div>
-                    <div class="module-desc" id="dashSportDesc">Rugby</div>
-                </div>
+                <div><div class="module-title">Mi Perfil</div><div class="module-desc" id="dashSportDesc">Rugby</div></div>
             </div>
-
             <div class="module-card" onclick="enviarReporteWhatsApp()">
                 <div class="module-icon" style="background: rgba(37, 211, 102, 0.15); color: #25D366;">💬</div>
-                <div>
-                    <div class="module-title">WhatsApp</div>
-                    <div class="module-desc">Enviar Estado</div>
-                </div>
+                <div><div class="module-title">WhatsApp</div><div class="module-desc">Enviar Estado</div></div>
             </div>
         </div>
     </div>
@@ -508,14 +240,13 @@
         </div>
     </div>
 
-    <!-- 4. REPORTE PDF CON VISTA PREVIA INTEGRADA -->
+    <!-- 4. REPORTE PDF -->
     <div id="screenReports" class="screen">
         <button class="back-nav" onclick="abrirSeccion('screenDashboard')">⬅️ Volver al Menú</button>
         <div class="card">
             <div class="survey-title">📄 Boletín Oficial de Rendimiento</div>
-            <p class="survey-desc" id="pdfRequirementText">Informe formal con tablas, notas y gráficos de rendimiento.</p>
+            <p class="survey-desc" id="pdfRequirementText">Informe formal con tablas y notas.</p>
             
-            <!-- VISTA PREVIA EN PANTALLA (CON GRÁFICOS Y TABLAS) -->
             <div class="pdf-preview-box">
                 <div class="pdf-header">
                     <div>
@@ -523,8 +254,7 @@
                         <div style="font-size: 11px; color: #4b5563;">BOLETÍN OFICIAL DE RENDIMIENTO</div>
                     </div>
                     <div style="text-align: right; font-size: 11px; color:#4b5563;">
-                        <strong>Fecha:</strong> <span id="pdfDate">17/11/2026</span><br>
-                        soporte.mareagrande@gmail.com
+                        <strong>Fecha:</strong> <span id="pdfDate"></span><br>soporte.mareagrande@gmail.com
                     </div>
                 </div>
 
@@ -533,11 +263,11 @@
                     <tr><th>Deportista</th><td id="pdfUserName">-</td><th>Deporte</th><td id="pdfUserSport">-</td></tr>
                 </table>
 
-                <div style="font-size: 12px; font-weight: 700; margin-bottom: 5px; color:#111827;">2. Evaluación y Gráfico Global</div>
+                <div style="font-size: 12px; font-weight: 700; margin-bottom: 5px; color:#111827;">2. Evaluación Global</div>
                 <table class="pdf-table">
-                    <tr><th>Indicador Clave</th><th>Resultado</th><th>Estado</th></tr>
-                    <tr><td>Asistencia</td><td id="pdfAttPct">100%</td><td id="pdfAttStatus">Óptimo</td></tr>
-                    <tr><td>Microhábitos</td><td id="pdfHabPct">0%</td><td id="pdfHabStatus">En proceso</td></tr>
+                    <tr><th>Indicador</th><th>Resultado</th><th>Estado</th></tr>
+                    <tr><td>Asistencia</td><td id="pdfAttPct">100%</td><td>Óptimo</td></tr>
+                    <tr><td>Microhábitos</td><td id="pdfHabPct">0%</td><td>En proceso</td></tr>
                     <tr><td><strong>Puntuación Final</strong></td><td><strong id="pdfFinalScore">9.5 / 10</strong></td><td><strong id="pdfFinalBadge">Destacado</strong></td></tr>
                 </table>
 
@@ -548,15 +278,13 @@
                     <div class="pdf-bar-bg"><div class="pdf-bar-fill" id="pdfBarHab" style="width:0%; background:#3b82f6;"></div></div>
                 </div>
 
-                <div class="pdf-quote" id="pdfWrittenConcept">
-                    "Rendimiento sólido y disciplina ejemplar. El deportista mantiene excelente regularidad en sus sesiones."
-                </div>
+                <div class="pdf-quote" id="pdfWrittenConcept">"Rendimiento sólido y disciplina ejemplar."</div>
 
                 <div style="font-size: 12px; font-weight: 700; margin-bottom: 5px; color:#111827;">3. Desglose Ordenado</div>
                 <ol id="pdfOrderedList" style="padding-left: 18px; font-size: 11px; line-height: 1.5; color:#374151;"></ol>
             </div>
 
-            <button class="btn btn-primary" style="margin-top: 15px;" onclick="intentarExportarPDF()">Descargar / Imprimir PDF Oficial 📄</button>
+            <button class="btn btn-primary" style="margin-top: 15px;" onclick="window.print()">Imprimir / Guardar PDF Oficial 📄</button>
         </div>
     </div>
 
@@ -582,11 +310,11 @@
 </div>
 
 <script>
-    let appState = JSON.parse(localStorage.getItem('mareaGearCardsData')) || {
+    let appState = JSON.parse(localStorage.getItem('mareaCleanData')) || {
         registered: false,
         registrationDate: null,
-        name: 'Francisco',
-        phone: '5492235519836',
+        name: '',
+        phone: '',
         sport: '🏉 Rugby',
         trainingDays: [1, 3, 5],
         attendanceLog: {},
@@ -609,29 +337,29 @@
             renderizarCalendario();
             renderizarHabitos();
             actualizarDatosPDFPreview();
-            verificarEstadoPDF();
+        } else {
+            document.getElementById('screenOnboarding').classList.add('active');
         }
     };
 
     function guardarEstado() {
-        localStorage.setItem('mareaGearCardsData', JSON.stringify(appState));
+        localStorage.setItem('mareaCleanData', JSON.stringify(appState));
     }
 
     function abrirSeccion(screenId) {
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         document.getElementById(screenId).classList.add('active');
-        if(screenId === 'screenDashboard') {
+        if (screenId === 'screenDashboard') {
             renderizarCalendario();
             renderizarHabitos();
             sincronizarDatosUI();
         }
-        if(screenId === 'screenReports') {
+        if (screenId === 'screenReports') {
             actualizarDatosPDFPreview();
         }
     }
 
     function configurarSelectorDias() {
-        if (!appState.trainingDays) appState.trainingDays = [1, 3, 5];
         document.querySelectorAll('.day-toggle').forEach(btn => {
             const d = parseInt(btn.dataset.day);
             if (appState.trainingDays.includes(d)) btn.classList.add('selected');
@@ -674,7 +402,9 @@
     }
 
     function sincronizarDatosUI() {
-        document.getElementById('headerSportBadge').innerText = appState.sport;
+        const pill = document.getElementById('headerSportBadge');
+        pill.innerText = appState.sport;
+        pill.classList.add('active');
         document.getElementById('dashSportDesc').innerText = appState.sport;
         document.getElementById('editName').value = appState.name;
         document.getElementById('editPhone').value = appState.phone;
@@ -796,6 +526,22 @@
         document.getElementById('dashHabitsStatus').innerText = `${done}/${appState.habits.length} completados`;
     }
 
+    function agregarHabitoCustom() {
+        const input = document.getElementById('newHabitInput');
+        const title = input.value.trim();
+        if (!title) return;
+        appState.habits.push({
+            id: Date.now(),
+            title,
+            desc: 'Hábito personalizado',
+            done: false,
+            totalCount: 0
+        });
+        input.value = '';
+        guardarEstado();
+        renderizarHabitos();
+    }
+
     function enviarReporteWhatsApp() {
         const cleanPhone = appState.phone ? appState.phone.replace(/[^0-9]/g, '') : '';
         const cumplidos = appState.habits.filter(h => h.done).length;
@@ -804,26 +550,16 @@
         window.open(waUrl, '_blank');
     }
 
-    function verificarEstadoPDF() {
-        if (!appState.registrationDate) return;
-        const dias = Math.floor((new Date() - new Date(appState.registrationDate)) / (1000 * 60 * 60 * 24));
-        if (dias >= 7) {
-            document.getElementById('pdfRequirementText').innerText = `✅ Período cumplido (${dias} días activos). Boletín oficial habilitado.`;
-        } else {
-            document.getElementById('pdfRequirementText').innerText = `⏳ Llevás ${dias} día(s). Faltan ${7 - dias} día(s) para habilitar el boletín oficial (mínimo 7 días).`;
-        }
-    }
-
     function actualizarDatosPDFPreview() {
         const entries = Object.values(appState.attendanceLog);
         const yes = entries.filter(v => v === 'yes').length;
         const attPct = entries.length > 0 ? Math.round((yes / entries.length) * 100) : 100;
         const habDone = appState.habits.filter(h => h.done).length;
-        const habPct = Math.round((habDone / appState.habits.length) * 100);
+        const habPct = appState.habits.length > 0 ? Math.round((habDone / appState.habits.length) * 100) : 0;
         const score = (((attPct * 0.6) + (habPct * 0.4)) / 10).toFixed(1);
 
         document.getElementById('pdfDate').innerText = new Date().toLocaleDateString('es-AR');
-        document.getElementById('pdfUserName').innerText = appState.name;
+        document.getElementById('pdfUserName').innerText = appState.name || 'Francisco';
         document.getElementById('pdfUserSport').innerText = appState.sport;
         document.getElementById('pdfAttPct').innerText = `${attPct}%`;
         document.getElementById('pdfHabPct').innerText = `${habPct}%`;
@@ -838,14 +574,6 @@
             <li><strong>Entrenamientos:</strong> ${yes} asistencias confirmadas.</li>
             ${appState.habits.map(h => `<li><strong>${h.title}:</strong> ${h.done ? 'Completado' : 'Pendiente'}.</li>`).join('')}
         `;
-    }
-
-    function intentarExportarPDF() {
-        const dias = appState.registrationDate ? Math.floor((new Date() - new Date(appState.registrationDate)) / (1000 * 60 * 60 * 24)) : 0;
-        if (dias < 7) {
-            alert(`Aviso de demostración: Llevás ${dias} día/s, pero abrimos la impresión para que puedas grabar tu video.`);
-        }
-        window.print();
     }
 </script>
 
