@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070b09">
     <title>Marea Grande App</title>
     <style>
         :root {
@@ -34,7 +35,26 @@
         .screen.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-        .card { background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 22px; padding: 18px; margin-bottom: 14px; }
+        .card { background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 22px; padding: 18px; margin-bottom: 14px; transition: opacity 0.2s; }
+        .card.disabled-card { opacity: 0.52; }
+
+        .welcome-box {
+            background: radial-gradient(circle at top right, rgba(21, 128, 61, 0.25), rgba(16, 25, 20, 0.98) 65%);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 24px 18px;
+            margin-top: 8px;
+        }
+        .welcome-title { font-size: 1.55rem; font-weight: 800; line-height: 1.2; margin-bottom: 10px; }
+        .welcome-title span { color: var(--soft-green); }
+        .welcome-desc { font-size: 0.86rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 20px; }
+        .welcome-buttons { display: flex; flex-direction: column; gap: 10px; }
+        .btn-install {
+            background: rgba(59, 130, 246, 0.14);
+            border: 1px solid rgba(59, 130, 246, 0.45);
+            color: #93c5fd;
+        }
+
         .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
         .module-card {
             background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px;
@@ -66,17 +86,23 @@
             font-size: 0.92rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; transition: 0.2s;
         }
         .btn-primary { background-color: var(--dark-green); color: #ffffff; }
+        .btn-primary:disabled { background-color: #18241d; color: var(--text-muted); cursor: not-allowed; }
         .btn-outline { background-color: transparent; border: 1px solid var(--card-border); color: var(--text-main); margin-top: 8px; }
+        .btn-danger { background-color: rgba(239, 68, 68, 0.16); border: 1px solid var(--danger); color: #fca5a5; margin-top: 8px; }
 
         .calendar-header { font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
         .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
         .cal-weekday { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; padding-bottom: 4px; }
         .cal-day {
             aspect-ratio: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
-            border-radius: 10px; font-size: 0.82rem; font-weight: 600; background-color: #0b120e; border: 1px solid transparent;
+            border-radius: 10px; font-size: 0.82rem; font-weight: 600; background-color: #0b120e; border: 1px solid transparent; cursor: pointer;
         }
-        .cal-day.scheduled { background-color: rgba(21, 128, 61, 0.25); border-color: var(--dark-green); color: var(--soft-green); }
-        .cal-day.today { border: 1.5px solid var(--soft-green); }
+        .cal-day.scheduled {
+            background-color: rgba(21, 128, 61, 0.35);
+            border-color: var(--soft-green);
+            color: #ffffff;
+        }
+        .cal-day.today { border: 2px solid var(--soft-green); box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.35); }
         .cal-indicator { font-size: 0.62rem; margin-top: 1px; color: var(--sleep-blue); font-weight: 700; }
         .cal-indicator.trained { color: var(--soft-green); }
         .cal-indicator.missed { color: var(--danger); }
@@ -96,18 +122,46 @@
         .option-btn.active-yes { background: rgba(21, 128, 61, 0.25); border-color: var(--soft-green); color: var(--soft-green); }
         .option-btn.active-no { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: var(--danger); }
 
-        .habit-item {
-            display: flex; align-items: center; justify-content: space-between; padding: 12px;
-            background: #080d0a; border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 9px; cursor: pointer;
+        .status-box-note {
+            background: rgba(21, 128, 61, 0.14);
+            border: 1px solid rgba(74, 222, 128, 0.35);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--soft-green);
+            margin-bottom: 10px;
         }
-        .habit-item.completed { border-color: var(--dark-green); background: rgba(21, 128, 61, 0.1); }
-        .habit-info h4 { font-size: 0.88rem; margin-bottom: 2px; }
-        .habit-info p { font-size: 0.72rem; color: var(--text-muted); }
-        .habit-check {
-            width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--text-muted);
-            display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 0.8rem;
+        .status-box-note.inactive-day {
+            background: rgba(59, 130, 246, 0.14);
+            border-color: rgba(59, 130, 246, 0.45);
+            color: #93c5fd;
         }
-        .habit-item.completed .habit-check { background: var(--dark-green); border-color: var(--soft-green); }
+
+        .micro-selector-card {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 11px 13px; border-radius: 12px; background: #080d0a;
+            border: 1px solid var(--card-border); margin-bottom: 8px; cursor: pointer;
+        }
+        .micro-selector-card.selected { border-color: var(--soft-green); background: rgba(21, 128, 61, 0.16); }
+        .micro-carousel {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            background: #080d0a; border: 1px solid var(--card-border); border-radius: 12px;
+            padding: 10px 12px; margin: 10px 0;
+        }
+        .arrow-btn {
+            width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--dark-green);
+            background: rgba(21, 128, 61, 0.18); color: var(--soft-green); font-weight: 800; cursor: pointer;
+        }
+
+        .fullscreen-modal {
+            position: fixed; inset: 0; z-index: 999; display: none; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center; padding: 24px;
+            background: rgba(7, 11, 9, 0.92);
+        }
+        .fullscreen-modal.active { display: flex; }
+        .fullscreen-modal h1 { font-size: 1.6rem; line-height: 1.15; margin-bottom: 10px; }
+        .fullscreen-modal p { max-width: 340px; font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.4; }
 
         .back-nav { background: none; border: none; color: var(--soft-green); font-size: 0.85rem; font-weight: 700; cursor: pointer; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
 
@@ -122,7 +176,7 @@
 
         @media print {
             body { background: #fff !important; color: #111 !important; display: block; }
-            .app-container { display: none !important; }
+            .app-container, .fullscreen-modal { display: none !important; }
             #screenReports { display: block !important; }
             .back-nav, .btn { display: none !important; }
             .pdf-preview-box { padding: 0; border: none; }
@@ -133,14 +187,30 @@
 
 <div class="app-container">
     <header>
-        <div class="brand"><h1>MAREA <span>GRANDE</span></h1></div>
+        <div class="brand" style="cursor:pointer;" onclick="abrirSeccion('screenWelcome')"><h1>MAREA <span>GRANDE</span></h1></div>
         <div class="sport-pill" id="headerSportBadge"></div>
     </header>
 
-    <!-- 1. ENCUESTA INICIAL LIMPIA -->
-    <div id="screenOnboarding" class="screen active">
+    <!-- 0. ENTRADA INICIAL -->
+    <div id="screenWelcome" class="screen active">
+        <div class="welcome-box">
+            <h2 class="welcome-title">Entrená y cumplí tus microhábitos en <span>Marea Grande</span>.</h2>
+            <p class="welcome-desc">
+                Registrá tus días de entrenamiento, cumplí tus microhábitos en los días libres y llevá tu seguimiento completo.
+            </p>
+            <div class="welcome-buttons">
+                <button class="btn btn-primary" onclick="empezarConMarea()">Empezar con Marea</button>
+                <button class="btn btn-outline" onclick="yaTengoCuenta()">Ya tengo cuenta</button>
+                <button class="btn btn-install" onclick="instalarEnCelular()">Instalar en el celular</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. ENCUESTA INICIAL UNIFICADA -->
+    <div id="screenOnboarding" class="screen">
+        <button class="back-nav" onclick="abrirSeccion('screenWelcome')">⬅️ Volver al inicio</button>
         <div class="card" id="step1">
-            <div class="survey-title">Paso 1 de 3: Tu Identidad</div>
+            <div class="survey-title">Paso 1 de 4: Tu Identidad</div>
             <p class="survey-desc">Ingresá tu nombre y WhatsApp para activar tu cuenta.</p>
             <input type="text" id="inputName" placeholder="Tu Nombre (Ej: Francisco)">
             <input type="tel" id="inputPhone" placeholder="Tu WhatsApp">
@@ -148,7 +218,7 @@
         </div>
 
         <div class="card" id="step2" style="display:none;">
-            <div class="survey-title">Paso 2 de 3: Tu Deporte</div>
+            <div class="survey-title">Paso 2 de 4: Tu Deporte</div>
             <p class="survey-desc">Elegí tu disciplina principal:</p>
             <select id="inputSport">
                 <option value="🏉 Rugby">🏉 Rugby</option>
@@ -163,8 +233,8 @@
         </div>
 
         <div class="card" id="step3" style="display:none;">
-            <div class="survey-title">Paso 3 de 3: Días de Entrenamiento</div>
-            <p class="survey-desc">Marcá tus días habituales de entrenamiento:</p>
+            <div class="survey-title">Paso 3 de 4: Días de Entrenamiento</div>
+            <p class="survey-desc">Marcá los días que entrenás (se marcarán en verde en tu calendario):</p>
             <div class="days-selector" id="daysSelector">
                 <div class="day-toggle" data-day="1">Lun</div>
                 <div class="day-toggle" data-day="2">Mar</div>
@@ -174,8 +244,19 @@
                 <div class="day-toggle" data-day="6">Sáb</div>
                 <div class="day-toggle" data-day="0">Dom</div>
             </div>
-            <button class="btn btn-primary" onclick="completarRegistroEncuesta()">Activar Marea Grande 🚀</button>
+            <button class="btn btn-primary" onclick="siguientePaso(4)">Siguiente pregunta ➔</button>
             <button class="btn btn-outline" onclick="siguientePaso(2)">⬅️ Volver</button>
+        </div>
+
+        <div class="card" id="step4" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span class="survey-title" style="margin-bottom:0;">Paso 4 de 4: Tus Microhábitos</span>
+                <span style="color:var(--soft-green); font-size:0.82rem; font-weight:700;" id="surveyMicroCounter">0 / mín. 3</span>
+            </div>
+            <p class="survey-desc">Elegí al menos 3 microhábitos para los días que no entrenás:</p>
+            <div id="surveyMicroList" style="margin-bottom:12px;"></div>
+            <button class="btn btn-primary" id="btnFinishSurvey" disabled onclick="completarRegistroEncuesta()">Activar Marea Grande 🚀</button>
+            <button class="btn btn-outline" onclick="siguientePaso(3)">⬅️ Volver</button>
         </div>
     </div>
 
@@ -185,26 +266,61 @@
             <div class="calendar-header" id="calendarMonthTitle">Noviembre 2026</div>
             <div class="calendar-grid" id="calendarGrid"></div>
             <div class="calendar-legends">
-                <div class="legend-item"><div class="legend-dot" style="background:var(--dark-green)"></div> Entrenado</div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--soft-green)"></div> Día entreno</div>
                 <div class="legend-item"><div class="legend-dot" style="background:var(--sleep-blue)"></div> Descanso</div>
                 <div class="legend-item"><div class="legend-dot" style="border:1.5px solid var(--soft-green)"></div> Hoy</div>
             </div>
         </div>
 
+        <!-- CUADRO DE ENTRENAMIENTO -->
         <div class="card" id="checkinCardContainer">
-            <div style="font-size: 0.95rem; font-weight: 700; margin-bottom: 4px;" id="checkinDayTitle">¿Fuiste a entrenar hoy?</div>
-            <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px;">Confirmá tu asistencia exclusiva de hoy.</div>
-            <div class="checkin-options">
-                <div class="option-btn" id="btnOptYes" onclick="seleccionarOpcion('yes')">✅ Sí, fui</div>
-                <div class="option-btn" id="btnOptNo" onclick="seleccionarOpcion('no')">❌ No fui</div>
+            <div style="font-size: 0.95rem; font-weight: 700; margin-bottom: 6px;">¿Fuiste a entrenar hoy?</div>
+            <div class="status-box-note" id="trainingBoxMessage">
+                Hoy entrenás: confirmá el registro de tu entrenamiento.
             </div>
-            <button class="btn btn-primary" onclick="confirmarAsistenciaHoy()">Confirmar Registro</button>
+            <div id="trainingActiveControls">
+                <div class="checkin-options">
+                    <div class="option-btn" id="btnOptYes" onclick="seleccionarOpcion('yes')">✅ Sí, fui</div>
+                    <div class="option-btn" id="btnOptNo" onclick="seleccionarOpcion('no')">❌ No fui</div>
+                </div>
+                <button class="btn btn-primary" id="btnConfirmAttendance" onclick="confirmarAsistenciaHoy()">Confirmar Registro</button>
+            </div>
+        </div>
+
+        <!-- CUADRO DE MICROHÁBITOS (ACTIVO PARA CUMPLIR O NO CUMPLIR HÁBITOS) -->
+        <div class="card" id="microCheckinCard">
+            <div style="font-weight:700; font-size:0.95rem; margin-bottom:6px;">¿Cumpliste este microhábito?</div>
+            <div class="status-box-note" id="microBoxMessage">
+                Marcá si cumpliste o no tus hábitos y confirmá el registro.
+            </div>
+            <div id="microActiveControls">
+                <p class="survey-desc" style="margin-bottom:8px;">Cada microhábito tiene su día libre asignado. Usá las flechas para recorrerlos.</p>
+                <div class="micro-carousel">
+                    <button class="arrow-btn" onclick="rotarMicrohabitoDia(-1)">◀</button>
+                    <div style="text-align:center;">
+                        <div style="font-size:0.7rem; color:var(--soft-green); font-weight:700;" id="microDayTag">Día asignado</div>
+                        <div style="font-size:0.92rem; font-weight:700;" id="microDayName">Caminar 2.000 pasos</div>
+                    </div>
+                    <button class="arrow-btn" onclick="rotarMicrohabitoDia(1)">▶</button>
+                </div>
+
+                <div class="checkin-options">
+                    <div class="option-btn" id="btnMicroYes" onclick="seleccionarCumplimientoMicro('yes')">✅ Sí, cumplí</div>
+                    <div class="option-btn" id="btnMicroNo" onclick="seleccionarCumplimientoMicro('no')">❌ No cumplí</div>
+                </div>
+                <button class="btn btn-primary" id="btnConfirmMicroDay" onclick="confirmarRegistroUnicoDia()">
+                    Confirmar Registro
+                </button>
+            </div>
         </div>
 
         <div class="dashboard-grid">
-            <div class="module-card" onclick="abrirSeccion('screenHabits')">
+            <div class="module-card" onclick="abrirPantallaCompletaMicrohabitos()">
                 <div class="module-icon">⚡</div>
-                <div><div class="module-title">Hábitos</div><div class="module-desc" id="dashHabitsStatus">0/5 completados</div></div>
+                <div>
+                    <div class="module-title">Microhábitos</div>
+                    <div class="module-desc" id="dashHabitsStatus">Mín. 3 · Días libres</div>
+                </div>
             </div>
             <div class="module-card" onclick="abrirSeccion('screenReports')">
                 <div class="module-icon">📄</div>
@@ -215,7 +331,7 @@
         <div class="dashboard-grid">
             <div class="module-card" onclick="abrirSeccion('screenProfile')">
                 <div class="module-icon">⚙️</div>
-                <div><div class="module-title">Mi Perfil</div><div class="module-desc" id="dashSportDesc">Rugby</div></div>
+                <div><div class="module-title">Ajustes / Perfil</div><div class="module-desc" id="dashSportDesc">Rugby</div></div>
             </div>
             <div class="module-card" onclick="enviarReporteWhatsApp()">
                 <div class="module-icon" style="background: rgba(37, 211, 102, 0.15); color: #25D366;">💬</div>
@@ -224,19 +340,22 @@
         </div>
     </div>
 
-    <!-- 3. HÁBITOS -->
+    <!-- 3. MICROHÁBITOS -->
     <div id="screenHabits" class="screen">
         <button class="back-nav" onclick="abrirSeccion('screenDashboard')">⬅️ Volver al Menú</button>
+
         <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <span style="font-weight:700; font-size:1.05rem;">⚡ Marea de Hábitos</span>
-                <span style="color:var(--soft-green); font-size:0.82rem; font-weight:700;" id="habitsCounter">0/5 hoy</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-weight:700; font-size:1.05rem;">⚡ Microhábitos (Días sin entrenamiento)</span>
+                <span style="color:var(--soft-green); font-size:0.82rem; font-weight:700;" id="microCounter">0 / mín. 3</span>
             </div>
-            <div id="habitsList"></div>
-            <div style="display: flex; gap: 8px; margin-top: 14px;">
-                <input type="text" id="newHabitInput" placeholder="Nuevo hábito..." style="margin-bottom:0;">
-                <button class="btn btn-primary" style="width: auto; padding: 0 16px;" onclick="agregarHabitoCustom()">+</button>
-            </div>
+            <p class="survey-desc">
+                Elegí mínimo 3 microhábitos. La app les asigna automáticamente su día libre y se suman a tu PDF.
+            </p>
+            <div id="microCatalogList"></div>
+            <button class="btn btn-primary" id="btnConfirmMicroSelection" disabled onclick="confirmarSeleccionMicrohabitos()">
+                Confirmar elección de microhábitos
+            </button>
         </div>
     </div>
 
@@ -274,7 +393,7 @@
                 <div style="font-size: 11px; margin-bottom: 10px; color:#111827;">
                     <strong>Gráfico Asistencia (<span id="pdfBarAttLabel">100%</span>):</strong>
                     <div class="pdf-bar-bg"><div class="pdf-bar-fill" id="pdfBarAtt" style="width:100%;"></div></div>
-                    <strong>Gráfico Hábitos (<span id="pdfBarHabLabel">0%</span>):</strong>
+                    <strong>Gráfico Microhábitos (<span id="pdfBarHabLabel">0%</span>):</strong>
                     <div class="pdf-bar-bg"><div class="pdf-bar-fill" id="pdfBarHab" style="width:0%; background:#3b82f6;"></div></div>
                 </div>
 
@@ -288,12 +407,12 @@
         </div>
     </div>
 
-    <!-- 5. PERFIL -->
+    <!-- 5. AJUSTES / PERFIL -->
     <div id="screenProfile" class="screen">
         <button class="back-nav" onclick="abrirSeccion('screenDashboard')">⬅️ Volver al Menú</button>
         <div class="card">
-            <div class="survey-title">⚙️ Configuración de Perfil</div>
-            <p class="survey-desc">Actualizá tus datos o deporte principal.</p>
+            <div class="survey-title">⚙️ Ajustes y Perfil</div>
+            <p class="survey-desc">Actualizá tus datos, deporte o días de entrenamiento.</p>
             <input type="text" id="editName" placeholder="Tu Nombre">
             <input type="tel" id="editPhone" placeholder="Tu WhatsApp">
             <select id="editSport">
@@ -306,40 +425,140 @@
             </select>
             <button class="btn btn-primary" onclick="guardarPerfilEditado()">Guardar Cambios</button>
         </div>
+
+        <div class="card">
+            <div class="survey-title">🔄 Reinicio</div>
+            <p class="survey-desc">Volvé a hacer la encuesta completa o reiniciá toda la aplicación.</p>
+            <button class="btn btn-outline" onclick="reiniciarEncuesta()">Reiniciar Encuesta</button>
+            <button class="btn btn-danger" onclick="reiniciarAppCompleta()">Reiniciar App</button>
+        </div>
     </div>
 </div>
 
+<!-- CARTEL DE DÍA DE ENTRENAMIENTO SIN MICROHÁBITO -->
+<div class="fullscreen-modal" id="modalSinMicro">
+    <h1>No se hace microhábito</h1>
+    <p>Confirmar entrenamiento, hoy no hay microhábito.</p>
+    <button class="btn btn-primary" style="max-width:340px;" onclick="cerrarModalPantallaCompleta('modalSinMicro')">Entendido</button>
+</div>
+
+<!-- CARTEL GUÍA INSTALAR EN EL CELULAR -->
+<div class="fullscreen-modal" id="modalInstallInfo">
+    <h1>Instalar en el celular</h1>
+    <p>En Android (Chrome): tocá los 3 puntos arriba a la derecha y elegí "Instalar aplicación" o "Agregar a pantalla principal". En iPhone (Safari): tocá Compartir y elegí "Agregar a inicio".</p>
+    <button class="btn btn-primary" style="max-width:340px;" onclick="cerrarModalPantallaCompleta('modalInstallInfo')">Entendido</button>
+</div>
+
 <script>
-    let appState = JSON.parse(localStorage.getItem('mareaCleanData')) || {
-        registered: false,
-        registrationDate: null,
-        name: '',
-        phone: '',
-        sport: '🏉 Rugby',
-        trainingDays: [1, 3, 5],
-        attendanceLog: {},
-        habits: [
-            { id: 1, title: 'Caminata Mínima (1,000 Pasos)', desc: 'Reduce estrés y activa el cuerpo', done: false, totalCount: 0 },
-            { id: 2, title: 'Hidratación Óptima (2L)', desc: 'Recuperación muscular', done: false, totalCount: 0 },
-            { id: 3, title: 'Movilidad (Lumbar e Isquios)', desc: 'Previene lesiones', done: false, totalCount: 0 },
-            { id: 4, title: 'Abdominales (4x8 reps)', desc: 'Fortalece centro del cuerpo', done: false, totalCount: 0 },
-            { id: 5, title: 'Fuerza de Brazos', desc: 'Resistencia superior', done: false, totalCount: 0 }
-        ]
-    };
+    const CATALOGO_MICROHABITOS = [
+        "Caminar 2.000 pasos",
+        "Hacer 20 abdominales",
+        "Hacer 20 flexiones de brazos",
+        "Plancha abdominal (1 minuto)",
+        "Hacer 10 sentadillas",
+        "Salir a trotar"
+    ];
+
+    const NOMBRES_DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+
+    function crearEstadoInicial() {
+        return {
+            registered: false,
+            registrationDate: null,
+            name: '',
+            phone: '',
+            sport: '🏉 Rugby',
+            trainingDays: [],
+            attendanceLog: {},
+            selectedMicrohabits: ["Caminar 2.000 pasos", "Hacer 20 abdominales", "Hacer 20 flexiones de brazos"],
+            assignedMicroSchedule: {},
+            microDayIndex: 0,
+            dailyLockedLog: {}
+        };
+    }
+
+    let appState = JSON.parse(localStorage.getItem('mareaCleanData')) || crearEstadoInicial();
+
+    if (!Array.isArray(appState.trainingDays)) appState.trainingDays = [];
+    if (!Array.isArray(appState.selectedMicrohabits)) {
+        appState.selectedMicrohabits = ["Caminar 2.000 pasos", "Hacer 20 abdominales", "Hacer 20 flexiones de brazos"];
+    }
+    if (!appState.assignedMicroSchedule) appState.assignedMicroSchedule = {};
+    if (!appState.dailyLockedLog) appState.dailyLockedLog = {};
 
     let selectedOptionToday = null;
+    let selectedMicroAnswer = null;
+    let deferredInstallPrompt = null;
 
-    window.onload = () => {
-        configurarSelectorDias();
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+    });
+
+    function empezarConMarea() {
+        document.getElementById('step1').style.display = 'block';
+        document.getElementById('step2').style.display = 'none';
+        document.getElementById('step3').style.display = 'none';
+        document.getElementById('step4').style.display = 'none';
+        abrirSeccion('screenOnboarding');
+    }
+
+    function yaTengoCuenta() {
         if (appState.registered) {
             sincronizarDatosUI();
             abrirSeccion('screenDashboard');
             renderizarCalendario();
-            renderizarHabitos();
             actualizarDatosPDFPreview();
         } else {
-            document.getElementById('screenOnboarding').classList.add('active');
+            empezarConMarea();
         }
+    }
+
+    async function instalarEnCelular() {
+        if (deferredInstallPrompt) {
+            try {
+                deferredInstallPrompt.prompt();
+                await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                return;
+            } catch (err) {
+                // Si el navegador no completa el prompt, muestra la guía
+            }
+        }
+        document.getElementById('modalInstallInfo').classList.add('active');
+    }
+
+    function obtenerFechaLocalKey(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function esDiaDeEntrenamientoHoy() {
+        const hoyDow = new Date().getDay();
+        return appState.trainingDays.includes(hoyDow);
+    }
+
+    function asignarDiasAMicrohabitos() {
+        const freeDays = [1, 2, 3, 4, 5, 6, 0].filter(d => !appState.trainingDays.includes(d));
+        const pool = freeDays.length > 0 ? freeDays : [0, 2, 4, 6];
+        const schedule = {};
+        appState.selectedMicrohabits.forEach((habit, idx) => {
+            const dayNum = pool[idx % pool.length];
+            schedule[habit] = NOMBRES_DIAS[dayNum];
+        });
+        appState.assignedMicroSchedule = schedule;
+    }
+
+    window.onload = () => {
+        asignarDiasAMicrohabitos();
+        configurarSelectorDias();
+        renderizarMicrohabitos();
+        if (appState.registered) {
+            sincronizarDatosUI();
+        }
+        abrirSeccion('screenWelcome');
     };
 
     function guardarEstado() {
@@ -351,24 +570,43 @@
         document.getElementById(screenId).classList.add('active');
         if (screenId === 'screenDashboard') {
             renderizarCalendario();
-            renderizarHabitos();
+            renderizarMicrohabitos();
             sincronizarDatosUI();
+        }
+        if (screenId === 'screenHabits') {
+            renderizarMicrohabitos();
         }
         if (screenId === 'screenReports') {
             actualizarDatosPDFPreview();
         }
     }
 
+    function abrirPantallaCompletaMicrohabitos() {
+        abrirSeccion('screenHabits');
+        renderizarMicrohabitos();
+    }
+
+    function cerrarModalPantallaCompleta(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+    }
+
     function configurarSelectorDias() {
         document.querySelectorAll('.day-toggle').forEach(btn => {
             const d = parseInt(btn.dataset.day);
-            if (appState.trainingDays.includes(d)) btn.classList.add('selected');
+            btn.classList.toggle('selected', appState.trainingDays.includes(d));
             btn.onclick = () => {
                 btn.classList.toggle('selected');
                 if (appState.trainingDays.includes(d)) {
                     appState.trainingDays = appState.trainingDays.filter(x => x !== d);
                 } else {
                     appState.trainingDays.push(d);
+                }
+                asignarDiasAMicrohabitos();
+                renderizarMicrohabitos();
+                if (appState.registered) {
+                    guardarEstado();
+                    renderizarCalendario();
+                    actualizarEstadoCuadrosSegunDia();
                 }
             };
         });
@@ -385,44 +623,121 @@
         document.getElementById('step1').style.display = paso === 1 ? 'block' : 'none';
         document.getElementById('step2').style.display = paso === 2 ? 'block' : 'none';
         document.getElementById('step3').style.display = paso === 3 ? 'block' : 'none';
+        document.getElementById('step4').style.display = paso === 4 ? 'block' : 'none';
+        if (paso === 4) renderizarMicrohabitos();
     }
 
     function completarRegistroEncuesta() {
+        if (appState.selectedMicrohabits.length < 3) return alert('Elegí al menos 3 microhábitos.');
         appState.sport = document.getElementById('inputSport').value;
-        if (!appState.registered) appState.registrationDate = new Date().toISOString();
+        if (!appState.registrationDate) appState.registrationDate = new Date().toISOString();
+        asignarDiasAMicrohabitos();
         appState.registered = true;
         guardarEstado();
-
-        const cleanPhone = appState.phone.replace(/[^0-9]/g, '');
-        const msg = `¡Hola ${appState.name}! Esta es Marea, la app donde te registraste. Tu cuenta está activa en ${appState.sport}. Soporte: soporte.mareagrande@gmail.com`;
-        window.open(`https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(msg)}`, '_blank');
 
         sincronizarDatosUI();
         abrirSeccion('screenDashboard');
     }
 
+    function reiniciarEncuesta() {
+        appState.registered = false;
+        selectedOptionToday = null;
+        selectedMicroAnswer = null;
+        guardarEstado();
+
+        document.getElementById('headerSportBadge').classList.remove('active');
+        document.getElementById('inputName').value = appState.name || '';
+        document.getElementById('inputPhone').value = appState.phone || '';
+        document.getElementById('inputSport').value = appState.sport || '🏉 Rugby';
+        configurarSelectorDias();
+        renderizarMicrohabitos();
+
+        empezarConMarea();
+    }
+
+    function reiniciarAppCompleta() {
+        localStorage.removeItem('mareaCleanData');
+        appState = crearEstadoInicial();
+        selectedOptionToday = null;
+        selectedMicroAnswer = null;
+
+        document.getElementById('headerSportBadge').classList.remove('active');
+        document.getElementById('inputName').value = '';
+        document.getElementById('inputPhone').value = '';
+        document.getElementById('inputSport').value = '🏉 Rugby';
+        configurarSelectorDias();
+        renderizarMicrohabitos();
+
+        abrirSeccion('screenWelcome');
+    }
+
     function sincronizarDatosUI() {
         const pill = document.getElementById('headerSportBadge');
-        pill.innerText = appState.sport;
-        pill.classList.add('active');
+        if (appState.registered) {
+            pill.innerText = appState.sport;
+            pill.classList.add('active');
+        }
         document.getElementById('dashSportDesc').innerText = appState.sport;
+        document.getElementById('dashHabitsStatus').innerText = `${appState.selectedMicrohabits.length} microhábitos activos`;
         document.getElementById('editName').value = appState.name;
         document.getElementById('editPhone').value = appState.phone;
         document.getElementById('editSport').value = appState.sport;
+        actualizarEstadoCuadrosSegunDia();
+    }
+
+    function actualizarEstadoCuadrosSegunDia() {
+        const todayKey = obtenerFechaLocalKey(new Date());
+        const tieneEntrenoHoy = esDiaDeEntrenamientoHoy();
+        const registroHoy = appState.dailyLockedLog[todayKey];
+        const yaConfirmoEntreno = Boolean(registroHoy?.attendance || appState.attendanceLog[todayKey]);
+        const yaConfirmoMicro = Boolean(registroHoy?.micro);
+
+        const trainingCard = document.getElementById('checkinCardContainer');
+        const trainingMsg = document.getElementById('trainingBoxMessage');
+        const trainingControls = document.getElementById('trainingActiveControls');
+
+        const microCard = document.getElementById('microCheckinCard');
+        const microMsg = document.getElementById('microBoxMessage');
+        const microControls = document.getElementById('microActiveControls');
+
+        if (tieneEntrenoHoy) {
+            trainingCard.classList.remove('disabled-card');
+            trainingMsg.classList.remove('inactive-day');
+            trainingMsg.innerText = yaConfirmoEntreno
+                ? 'Registro único confirmado hoy. Hoy entrenás.'
+                : 'Hoy entrenás: confirmá el registro de tu entrenamiento.';
+            trainingControls.style.display = yaConfirmoEntreno ? 'none' : 'block';
+        } else {
+            trainingCard.classList.add('disabled-card');
+            trainingMsg.classList.add('inactive-day');
+            trainingMsg.innerText = 'Hoy no entrenás: registro de entrenamiento inactivo.';
+            trainingControls.style.display = 'none';
+        }
+
+        microCard.classList.remove('disabled-card');
+        microMsg.classList.remove('inactive-day');
+        microMsg.innerText = yaConfirmoMicro
+            ? `Último registro de hábito guardado: ${registroHoy.micro.fulfilled ? 'Sí, cumplí' : 'No cumplí'}. Podés confirmar otro cuando quieras.`
+            : 'Marcá si cumpliste o no tus hábitos y confirmá el registro.';
+        microControls.style.display = 'block';
+
+        const btnMicroDay = document.getElementById('btnConfirmMicroDay');
+        if (btnMicroDay) {
+            btnMicroDay.disabled = false;
+            btnMicroDay.innerText = 'Confirmar Registro';
+        }
     }
 
     function guardarPerfilEditado() {
         appState.name = document.getElementById('editName').value;
         appState.phone = document.getElementById('editPhone').value;
         appState.sport = document.getElementById('editSport').value;
+        asignarDiasAMicrohabitos();
         guardarEstado();
         sincronizarDatosUI();
+        renderizarCalendario();
         alert('¡Perfil actualizado con éxito!');
         abrirSeccion('screenDashboard');
-    }
-
-    function obtenerFechaKey(d) {
-        return d.toISOString().split('T')[0];
     }
 
     function renderizarCalendario() {
@@ -433,7 +748,6 @@
         const year = now.getFullYear();
         const month = now.getMonth();
         const todayDate = now.getDate();
-        const todayKey = obtenerFechaKey(now);
 
         const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
         document.getElementById('calendarMonthTitle').innerText = `${meses[month]} ${year}`;
@@ -454,10 +768,14 @@
         for (let d = 1; d <= daysInMonth; d++) {
             const dateObj = new Date(year, month, d);
             const dow = dateObj.getDay();
-            const key = obtenerFechaKey(dateObj);
+            const key = obtenerFechaLocalKey(dateObj);
+            const esDiaEntrenoUsuario = appState.trainingDays.includes(dow);
 
             const cell = document.createElement('div');
             cell.className = 'cal-day';
+            if (esDiaEntrenoUsuario) {
+                cell.classList.add('scheduled');
+            }
             cell.innerHTML = `<span>${d}</span>`;
 
             const ind = document.createElement('div');
@@ -469,83 +787,160 @@
             } else if (appState.attendanceLog[key] === 'no') {
                 ind.innerText = '✕';
                 ind.classList.add('missed');
-            } else if (appState.trainingDays.includes(dow)) {
-                cell.classList.add('scheduled');
-                ind.innerText = 'zzz';
+            } else if (esDiaEntrenoUsuario) {
+                ind.innerText = 'ENT';
+                ind.classList.add('trained');
             } else {
                 ind.innerText = '•';
             }
 
             if (d === todayDate) cell.classList.add('today');
             cell.appendChild(ind);
+
+            cell.onclick = () => {
+                if (esDiaEntrenoUsuario && !appState.dailyLockedLog[key]?.micro) {
+                    document.getElementById('modalSinMicro').classList.add('active');
+                }
+            };
+
             grid.appendChild(cell);
         }
 
-        if (appState.attendanceLog[todayKey]) {
-            document.getElementById('checkinCardContainer').style.display = 'none';
-        }
+        actualizarEstadoCuadrosSegunDia();
     }
 
     function seleccionarOpcion(opt) {
+        if (!esDiaDeEntrenamientoHoy()) return;
         selectedOptionToday = opt;
         document.getElementById('btnOptYes').classList.toggle('active-yes', opt === 'yes');
         document.getElementById('btnOptNo').classList.toggle('active-no', opt === 'no');
     }
 
     function confirmarAsistenciaHoy() {
+        if (!esDiaDeEntrenamientoHoy()) return;
+        const todayKey = obtenerFechaLocalKey(new Date());
+        if (appState.dailyLockedLog[todayKey]?.attendance || appState.attendanceLog[todayKey]) return;
         if (!selectedOptionToday) return alert('Seleccioná una opción.');
-        appState.attendanceLog[obtenerFechaKey(new Date())] = selectedOptionToday;
+
+        appState.attendanceLog[todayKey] = selectedOptionToday;
+        appState.dailyLockedLog[todayKey] = {
+            attendance: selectedOptionToday,
+            micro: appState.dailyLockedLog[todayKey]?.micro || null
+        };
+
         guardarEstado();
         renderizarCalendario();
-        document.getElementById('checkinCardContainer').style.display = 'none';
+        actualizarDatosPDFPreview();
     }
 
-    function renderizarHabitos() {
-        const list = document.getElementById('habitsList');
-        if (!list) return;
-        list.innerHTML = '';
-        let done = 0;
+    function renderizarMicrohabitos() {
+        asignarDiasAMicrohabitos();
 
-        appState.habits.forEach(h => {
-            if (h.done) done++;
-            const item = document.createElement('div');
-            item.className = `habit-item ${h.done ? 'completed' : ''}`;
-            item.innerHTML = `
-                <div class="habit-info"><h4>${h.title}</h4><p>${h.desc}</p></div>
-                <div class="habit-check">${h.done ? '✓' : ''}</div>
-            `;
-            item.onclick = () => {
-                h.done = !h.done;
-                h.totalCount = h.done ? h.totalCount + 1 : Math.max(0, h.totalCount - 1);
-                guardarEstado();
-                renderizarHabitos();
-            };
-            list.appendChild(item);
-        });
-        document.getElementById('habitsCounter').innerText = `${done}/${appState.habits.length} hoy`;
-        document.getElementById('dashHabitsStatus').innerText = `${done}/${appState.habits.length} completados`;
+        const construirLista = (containerId) => {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.innerHTML = '';
+            CATALOGO_MICROHABITOS.forEach(item => {
+                const active = appState.selectedMicrohabits.includes(item);
+                const assignedDay = appState.assignedMicroSchedule[item] || '';
+                const row = document.createElement('div');
+                row.className = `micro-selector-card ${active ? 'selected' : ''}`;
+                row.innerHTML = `
+                    <div>
+                        <div style="font-size:0.86rem; font-weight:600;">${item}</div>
+                        ${active && assignedDay ? `<div style="font-size:0.72rem; color:var(--soft-green); margin-top:2px;">Día asignado: ${assignedDay}</div>` : ''}
+                    </div>
+                    <span style="color:var(--soft-green); font-weight:800;">${active ? '✓' : '+'}</span>
+                `;
+                row.onclick = () => {
+                    if (active) {
+                        appState.selectedMicrohabits = appState.selectedMicrohabits.filter(x => x !== item);
+                    } else {
+                        appState.selectedMicrohabits.push(item);
+                    }
+                    asignarDiasAMicrohabitos();
+                    appState.microDayIndex = 0;
+                    guardarEstado();
+                    renderizarMicrohabitos();
+                    sincronizarDatosUI();
+                };
+                container.appendChild(row);
+            });
+        };
+
+        construirLista('microCatalogList');
+        construirLista('surveyMicroList');
+
+        const count = appState.selectedMicrohabits.length;
+        const counter = document.getElementById('microCounter');
+        if (counter) counter.innerText = `${count} / mín. 3`;
+        const surveyCounter = document.getElementById('surveyMicroCounter');
+        if (surveyCounter) surveyCounter.innerText = `${count} / mín. 3`;
+
+        const btnConfirmSel = document.getElementById('btnConfirmMicroSelection');
+        if (btnConfirmSel) btnConfirmSel.disabled = count < 3;
+        const btnFinishSurvey = document.getElementById('btnFinishSurvey');
+        if (btnFinishSurvey) btnFinishSurvey.disabled = count < 3;
+
+        const base = count > 0 ? appState.selectedMicrohabits : CATALOGO_MICROHABITOS.slice(0, 3);
+        if (appState.microDayIndex >= base.length) appState.microDayIndex = 0;
+        if (appState.microDayIndex < 0) appState.microDayIndex = base.length - 1;
+
+        const currentHabit = base[appState.microDayIndex];
+        const currentDay = appState.assignedMicroSchedule[currentHabit] || NOMBRES_DIAS[new Date().getDay()];
+
+        document.getElementById('microDayTag').innerText = `Día asignado: ${currentDay}`;
+        document.getElementById('microDayName').innerText = currentHabit;
     }
 
-    function agregarHabitoCustom() {
-        const input = document.getElementById('newHabitInput');
-        const title = input.value.trim();
-        if (!title) return;
-        appState.habits.push({
-            id: Date.now(),
-            title,
-            desc: 'Hábito personalizado',
-            done: false,
-            totalCount: 0
-        });
-        input.value = '';
+    function rotarMicrohabitoDia(delta) {
+        const base = appState.selectedMicrohabits.length > 0 ? appState.selectedMicrohabits : CATALOGO_MICROHABITOS.slice(0, 3);
+        appState.microDayIndex = (appState.microDayIndex + delta + base.length) % base.length;
+        selectedMicroAnswer = null;
+        document.getElementById('btnMicroYes').classList.remove('active-yes');
+        document.getElementById('btnMicroNo').classList.remove('active-no');
         guardarEstado();
-        renderizarHabitos();
+        renderizarMicrohabitos();
+    }
+
+    function seleccionarCumplimientoMicro(ans) {
+        selectedMicroAnswer = ans;
+        document.getElementById('btnMicroYes').classList.toggle('active-yes', ans === 'yes');
+        document.getElementById('btnMicroNo').classList.toggle('active-no', ans === 'no');
+    }
+
+    function confirmarSeleccionMicrohabitos() {
+        if (appState.selectedMicrohabits.length < 3) return;
+        asignarDiasAMicrohabitos();
+        guardarEstado();
+        renderizarMicrohabitos();
+        actualizarDatosPDFPreview();
+        alert('Microhábitos confirmados y días asignados automáticamente.');
+    }
+
+    function confirmarRegistroUnicoDia() {
+        if (!selectedMicroAnswer) return alert('Marcá si cumpliste o no el microhábito.');
+
+        const todayKey = obtenerFechaLocalKey(new Date());
+        const base = appState.selectedMicrohabits.length > 0 ? appState.selectedMicrohabits : CATALOGO_MICROHABITOS.slice(0, 3);
+        const habitName = base[appState.microDayIndex];
+        const assignedDay = appState.assignedMicroSchedule[habitName] || NOMBRES_DIAS[new Date().getDay()];
+
+        appState.dailyLockedLog[todayKey] = {
+            attendance: appState.dailyLockedLog[todayKey]?.attendance || (esDiaDeEntrenamientoHoy() ? 'pending' : 'rest'),
+            micro: { habit: habitName, day: assignedDay, fulfilled: selectedMicroAnswer === 'yes' }
+        };
+
+        guardarEstado();
+        renderizarMicrohabitos();
+        renderizarCalendario();
+        actualizarDatosPDFPreview();
     }
 
     function enviarReporteWhatsApp() {
         const cleanPhone = appState.phone ? appState.phone.replace(/[^0-9]/g, '') : '';
-        const cumplidos = appState.habits.filter(h => h.done).length;
-        const msg = `¡Hola! Soy ${appState.name}. Mi reporte en Marea Grande App (${appState.sport}): ${cumplidos} hábitos cumplidos. 🔥`;
+        const cumplidos = Object.values(appState.dailyLockedLog).filter(x => x.micro?.fulfilled).length;
+        const msg = `¡Hola! Soy ${appState.name}. Mi reporte en Marea Grande App (${appState.sport}): ${cumplidos} microhábitos cumplidos. 🔥`;
         const waUrl = cleanPhone ? `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
         window.open(waUrl, '_blank');
     }
@@ -554,8 +949,10 @@
         const entries = Object.values(appState.attendanceLog);
         const yes = entries.filter(v => v === 'yes').length;
         const attPct = entries.length > 0 ? Math.round((yes / entries.length) * 100) : 100;
-        const habDone = appState.habits.filter(h => h.done).length;
-        const habPct = appState.habits.length > 0 ? Math.round((habDone / appState.habits.length) * 100) : 0;
+
+        const lockedEntries = Object.values(appState.dailyLockedLog).filter(x => x.micro);
+        const microFulfilled = lockedEntries.filter(x => x.micro.fulfilled).length;
+        const habPct = lockedEntries.length > 0 ? Math.round((microFulfilled / lockedEntries.length) * 100) : 0;
         const score = (((attPct * 0.6) + (habPct * 0.4)) / 10).toFixed(1);
 
         document.getElementById('pdfDate').innerText = new Date().toLocaleDateString('es-AR');
@@ -570,13 +967,16 @@
         document.getElementById('pdfBarHabLabel').innerText = `${habPct}%`;
         document.getElementById('pdfBarHab').style.width = `${habPct}%`;
 
+        const microItemsHTML = lockedEntries.map(x =>
+            `<li><strong>Microhábito (${x.micro.habit} - ${x.micro.day}):</strong> ${x.micro.fulfilled ? 'Cumplido' : 'No cumplido'}.</li>`
+        ).join('');
+
         document.getElementById('pdfOrderedList').innerHTML = `
             <li><strong>Entrenamientos:</strong> ${yes} asistencias confirmadas.</li>
-            ${appState.habits.map(h => `<li><strong>${h.title}:</strong> ${h.done ? 'Completado' : 'Pendiente'}.</li>`).join('')}
+            ${microItemsHTML || '<li><strong>Microhábitos:</strong> Sin registros confirmados aún.</li>'}
         `;
     }
 </script>
 
 </body>
 </html>
-
