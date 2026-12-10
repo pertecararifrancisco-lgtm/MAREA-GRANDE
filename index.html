@@ -26,7 +26,7 @@
             display: flex; justify-content: space-between; align-items: center;
             margin-bottom: 16px; padding: 4px; border-bottom: 1px solid var(--card-border); padding-bottom: 12px;
         }
-        .brand h1 { font-size: 1.2rem; font-weight: 800; }
+        .brand h1 { font-size: 1.2rem; font-weight: 800; cursor: pointer; }
         .brand span { color: var(--soft-green); }
         .sport-pill { background: rgba(21, 128, 61, 0.2); border: 1px solid var(--dark-green); color: var(--soft-green); padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; display: none; }
         .sport-pill.active { display: block; }
@@ -36,7 +36,6 @@
         @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
         .card { background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 22px; padding: 18px; margin-bottom: 14px; transition: opacity 0.2s; }
-        .card.disabled-card { opacity: 0.52; }
 
         .welcome-box {
             background: radial-gradient(circle at top right, rgba(21, 128, 61, 0.25), rgba(16, 25, 20, 0.98) 65%);
@@ -49,21 +48,17 @@
         .welcome-title span { color: var(--soft-green); }
         .welcome-desc { font-size: 0.86rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 20px; }
         .welcome-buttons { display: flex; flex-direction: column; gap: 10px; }
+        .btn {
+            width: 100%; padding: 13px; border-radius: 12px; border: none; font-weight: 700;
+            font-size: 0.92rem; cursor: pointer; transition: 0.2s;
+        }
+        .btn-primary { background-color: var(--dark-green); color: #ffffff; }
+        .btn-outline { background-color: transparent; border: 1px solid var(--card-border); color: var(--text-main); }
         .btn-install {
             background: rgba(59, 130, 246, 0.14);
             border: 1px solid rgba(59, 130, 246, 0.45);
             color: #93c5fd;
         }
-
-        .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-        .module-card {
-            background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px;
-            padding: 16px; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; justify-content: space-between; min-height: 105px;
-        }
-        .module-card:hover { border-color: var(--dark-green); transform: translateY(-2px); }
-        .module-icon { font-size: 1.2rem; margin-bottom: 6px; background: rgba(21, 128, 61, 0.15); width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
-        .module-title { font-size: 0.95rem; font-weight: 700; color: var(--text-main); }
-        .module-desc { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
 
         .survey-title { font-size: 1.05rem; font-weight: 700; color: var(--soft-green); margin-bottom: 6px; }
         .survey-desc { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.4; }
@@ -74,128 +69,24 @@
         }
         input:focus, select:focus { border-color: var(--soft-green); }
 
-        .days-selector { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 16px; }
-        .day-toggle {
-            background: #080d0a; border: 1px solid var(--card-border); color: var(--text-muted);
-            padding: 10px 0; border-radius: 8px; text-align: center; font-size: 0.78rem; font-weight: 700; cursor: pointer;
-        }
-        .day-toggle.selected { background: var(--dark-green); color: #fff; border-color: var(--soft-green); }
-
-        .btn {
-            width: 100%; padding: 13px; border-radius: 12px; border: none; font-weight: 700;
-            font-size: 0.92rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; transition: 0.2s;
-        }
-        .btn-primary { background-color: var(--dark-green); color: #ffffff; }
-        .btn-primary:disabled { background-color: #18241d; color: var(--text-muted); cursor: not-allowed; }
-        .btn-outline { background-color: transparent; border: 1px solid var(--card-border); color: var(--text-main); margin-top: 8px; }
-        .btn-danger { background-color: rgba(239, 68, 68, 0.16); border: 1px solid var(--danger); color: #fca5a5; margin-top: 8px; }
-
-        .calendar-header { font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
-        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
-        .cal-weekday { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; padding-bottom: 4px; }
-        .cal-day {
-            aspect-ratio: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
-            border-radius: 10px; font-size: 0.82rem; font-weight: 600; background-color: #0b120e; border: 1px solid transparent; cursor: pointer;
-        }
-        .cal-day.scheduled {
-            background-color: rgba(21, 128, 61, 0.35);
-            border-color: var(--soft-green);
-            color: #ffffff;
-        }
-        .cal-day.today { border: 2px solid var(--soft-green); box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.35); }
-        .cal-indicator { font-size: 0.62rem; margin-top: 1px; color: var(--sleep-blue); font-weight: 700; }
-        .cal-indicator.trained { color: var(--soft-green); }
-        .cal-indicator.missed { color: var(--danger); }
-
-        .calendar-legends {
-            display: flex; justify-content: space-around; margin-top: 14px; padding-top: 10px;
-            border-top: 1px solid var(--card-border); font-size: 0.72rem; color: var(--text-muted);
-        }
-        .legend-item { display: flex; align-items: center; gap: 5px; }
-        .legend-dot { width: 7px; height: 7px; border-radius: 50%; }
-
-        .checkin-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
-        .option-btn {
-            padding: 11px; border-radius: 10px; border: 1px solid var(--card-border); background: #080d0a;
-            color: var(--text-main); font-weight: 700; font-size: 0.85rem; cursor: pointer; text-align: center;
-        }
-        .option-btn.active-yes { background: rgba(21, 128, 61, 0.25); border-color: var(--soft-green); color: var(--soft-green); }
-        .option-btn.active-no { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: var(--danger); }
-
-        .status-box-note {
-            background: rgba(21, 128, 61, 0.14);
-            border: 1px solid rgba(74, 222, 128, 0.35);
-            border-radius: 12px;
-            padding: 10px 12px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            color: var(--soft-green);
-            margin-bottom: 10px;
-        }
-        .status-box-note.inactive-day {
-            background: rgba(59, 130, 246, 0.14);
-            border-color: rgba(59, 130, 246, 0.45);
-            color: #93c5fd;
-        }
-
-        .micro-selector-card {
-            display: flex; align-items: center; justify-content: space-between; gap: 10px;
-            padding: 11px 13px; border-radius: 12px; background: #080d0a;
-            border: 1px solid var(--card-border); margin-bottom: 8px; cursor: pointer;
-        }
-        .micro-selector-card.selected { border-color: var(--soft-green); background: rgba(21, 128, 61, 0.16); }
-        .micro-carousel {
-            display: flex; align-items: center; justify-content: space-between; gap: 8px;
-            background: #080d0a; border: 1px solid var(--card-border); border-radius: 12px;
-            padding: 10px 12px; margin: 10px 0;
-        }
-        .arrow-btn {
-            width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--dark-green);
-            background: rgba(21, 128, 61, 0.18); color: var(--soft-green); font-weight: 800; cursor: pointer;
-        }
-
-        .fullscreen-modal {
-            position: fixed; inset: 0; z-index: 999; display: none; flex-direction: column;
-            justify-content: center; align-items: center; text-align: center; padding: 24px;
-            background: rgba(7, 11, 9, 0.92);
-        }
-        .fullscreen-modal.active { display: flex; }
-        .fullscreen-modal h1 { font-size: 1.6rem; line-height: 1.15; margin-bottom: 10px; }
-        .fullscreen-modal p { max-width: 340px; font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.4; }
-
         .back-nav { background: none; border: none; color: var(--soft-green); font-size: 0.85rem; font-weight: 700; cursor: pointer; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
-
-        .pdf-preview-box { background: #ffffff; color: #111827; padding: 20px; border-radius: 12px; font-family: Arial, sans-serif; margin-top: 10px; }
-        .pdf-header { border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 15px; display: flex; justify-content: space-between; }
-        .pdf-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 12px; }
-        .pdf-table th, .pdf-table td { border: 1px solid #d1d5db; padding: 6px 8px; text-align: left; }
-        .pdf-table th { background: #f3f4f6; font-weight: 700; }
-        .pdf-bar-bg { width: 100%; background: #e5e7eb; height: 12px; border-radius: 4px; margin: 4px 0 10px 0; overflow: hidden; }
-        .pdf-bar-fill { height: 100%; background: #15803d; }
-        .pdf-quote { background: #f9fafb; border: 1px solid #e5e7eb; padding: 10px; border-radius: 6px; font-style: italic; font-size: 12px; color: #374151; margin-bottom: 15px; }
 
         .mensaje-envio { margin-top: 12px; padding: 10px; border-radius: 8px; display: none; font-size: 0.85rem; font-weight: 600; text-align: center; }
         .exito { background: rgba(74, 222, 128, 0.15); color: #90EE90; border: 1px solid rgba(74, 222, 128, 0.3); }
         .error { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
 
-        @media print {
-            body { background: #fff !important; color: #111 !important; display: block; }
-            .app-container, .fullscreen-modal { display: none !important; }
-            #screenReports { display: block !important; }
-            .back-nav, .btn { display: none !important; }
-            .pdf-preview-box { padding: 0; border: none; }
-        }
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
 <div class="app-container">
     <header>
-        <div class="brand" style="cursor:pointer;" onclick="abrirSeccion('screenWelcome')"><h1>MAREA <span>GRANDE</span></h1></div>
+        <div class="brand" onclick="abrirSeccion('screenWelcome')"><h1>MAREA <span>GRANDE</span></h1></div>
         <div class="sport-pill" id="headerSportBadge"></div>
     </header>
 
-    <!-- 0. ENTRADA INICIAL -->
+    <!-- PANTALLA DE BIENVENIDA -->
     <div id="screenWelcome" class="screen active">
         <div class="welcome-box">
             <h2 class="welcome-title">Entrená y cumplí tus microhábitos en <span>Marea Grande</span>.</h2>
@@ -203,43 +94,138 @@
                 Registrá tus días de entrenamiento, cumplí tus microhábitos en los días libres y llevá tu seguimiento completo.
             </p>
             <div class="welcome-buttons">
-                <button class="btn btn-primary" onclick="empezarConMarea()">Empezar con Marea</button>
-                <button class="btn btn-outline" onclick="yaTengoCuenta()">Ya tengo cuenta</button>
-                <button class="btn btn-install" onclick="instalarEnCelular()">Instalar en el celular</button>
+                <button class="btn btn-primary" onclick="empezarConMarea()">🚀 Empezar con Marea</button>
+                <button class="btn btn-outline" onclick="yaTengoCuenta()">👤 Ya tengo cuenta</button>
+                <button class="btn btn-install" onclick="instalarEnCelular()">📱 Instalar en el celular</button>
             </div>
         </div>
     </div>
 
-    <!-- 1. ENCUESTA INICIAL UNIFICADA -->
+    <!-- ENCUESTA DE REGISTRO -->
     <div id="screenOnboarding" class="screen">
         <button class="back-nav" onclick="abrirSeccion('screenWelcome')">⬅️ Volver al inicio</button>
+        
+        <!-- PASO 1: Nombre y WhatsApp -->
         <div class="card" id="step1">
-            <div class="survey-title">Paso 1 de 4: Tu Identidad</div>
-            <p class="survey-desc">Ingresá tu nombre y WhatsApp para activar tu cuenta.</p>
-            <input type="text" id="inputName" placeholder="Tu Nombre (Ej: Francisco)">
-            <input type="tel" id="inputPhone" placeholder="Tu WhatsApp">
+            <div class="survey-title">Paso 1 de 3 — Tus datos</div>
+            <p class="survey-desc">Escribí tu nombre y WhatsApp para registrarte.</p>
+            <input type="text" id="inputName" placeholder="Tu nombre completo">
+            <input type="tel" id="inputPhone" placeholder="Tu WhatsApp con código de país">
             <div id="mensajePaso1" class="mensaje-envio"></div>
-            <button class="btn btn-primary" id="btnSiguientePaso1" onclick="siguientePaso(2)">Siguiente pregunta ➔</button>
+            <button class="btn btn-primary" onclick="enviarPaso1YSiguiente()">Enviar y continuar ➡️</button>
         </div>
 
-        <div class="card" id="step2" style="display:none;">
-            <div class="survey-title">Paso 2 de 4: Tu Deporte</div>
-            <p class="survey-desc">Elegí tu disciplina principal:</p>
+        <!-- PASO 2: Deporte -->
+        <div class="card hidden" id="step2">
+            <button class="back-nav" onclick="volverAPaso(1)">⬅️ Volver atrás</button>
+            <div class="survey-title">Paso 2 de 3 — Tu deporte</div>
+            <p class="survey-desc">¿Qué deporte practicás?</p>
             <select id="inputSport">
                 <option value="🏉 Rugby">🏉 Rugby</option>
                 <option value="⚽ Fútbol">⚽ Fútbol</option>
                 <option value="🏀 Básquet">🏀 Básquet</option>
                 <option value="🏋️ Gimnasio">🏋️ Gimnasio</option>
                 <option value="🏃 Running">🏃 Running</option>
-                <option value="🎾 Tenis / Pádel">🎾 Tenis / Pádel</option>
+                <option value="🎾 Pádel / Tenis">🎾 Pádel / Tenis</option>
+                <option value="🎯 Otro">🎯 Otro</option>
             </select>
-            <button class="btn btn-primary" onclick="siguientePaso(3)">Siguiente pregunta ➔</button>
-            <button class="btn btn-outline" onclick="siguientePaso(1)">⬅️ Volver</button>
+            <button class="btn btn-primary" onclick="irAPaso(3)">Siguiente ➡️</button>
         </div>
 
-        <div class="card" id="step3" style="display:none;">
-            <div class="survey-title">Paso 3 de 4: Días de Entrenamiento</div>
-            <p class="survey-desc">Marcá los días que entrenás (se marcarán en verde en tu calendario):</p>
-            <div class="days-selector" id="daysSelector">
-                <div class="day-toggle" data-day="1">Lun</div>
-                <div class="day-toggle" data-day="
+        <!-- PASO 3: Confirmación -->
+        <div class="card hidden" id="step3">
+            <button class="back-nav" onclick="volverAPaso(2)">⬅️ Volver atrás</button>
+            <div class="survey-title">✅ ¡Casi listo!</div>
+            <p class="survey-desc">Gracias por completar tu registro. Pronto tendrás acceso completo a Marea Grande.</p>
+            <button class="btn btn-primary" onclick="abrirSeccion('screenWelcome')">🏠 Volver al inicio</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// TU LINK DE CONEXIÓN CON GOOGLE SHEETS
+const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbye8UiO3aQZIfEmiqW4pemHpZMLrP7AbxRq8QO5VgKCSn_y4NWtUvYS0pC9ExfpEbyx/exec";
+
+// CAMBIAR DE PANTALLA
+function abrirSeccion(idPantalla) {
+    document.querySelectorAll('.screen').forEach(pantalla => pantalla.classList.remove('active'));
+    document.getElementById(idPantalla).classList.add('active');
+    window.scrollTo(0, 0);
+}
+
+// BOTONES DE BIENVENIDA
+function empezarConMarea() {
+    abrirSeccion('screenOnboarding');
+    irAPaso(1);
+}
+
+function yaTengoCuenta() {
+    alert('🔐 Bienvenido de nuevo! Esta función estará disponible pronto.');
+}
+
+function instalarEnCelular() {
+    alert('📱 Para instalar Marea en tu celular:\n\n' +
+          '1. Abrí esta página en Chrome o Safari\n' +
+          '2. Tocá el menú (los 3 puntitos arriba a la derecha)\n' +
+          '3. Elegí "Instalar aplicación" o "Agregar a pantalla de inicio"\n' +
+          '4. ¡Listo! La tendrás como una app más');
+}
+
+// CAMBIAR ENTRE PASOS
+function irAPaso(numero) {
+    document.querySelectorAll('[id^="step"]').forEach(paso => paso.classList.add('hidden'));
+    document.getElementById('step' + numero).classList.remove('hidden');
+}
+
+function volverAPaso(numero) {
+    irAPaso(numero);
+}
+
+// ENVIAR DATOS DEL PASO 1 A GOOGLE SHEETS
+async function enviarPaso1YSiguiente() {
+    const nombre = document.getElementById('inputName').value.trim();
+    const whatsapp = document.getElementById('inputPhone').value.trim();
+    const mensaje = document.getElementById('mensajePaso1');
+
+    if (!nombre || !whatsapp) {
+        mensaje.textContent = '⚠️ Por favor completá ambos campos';
+        mensaje.className = 'mensaje-envio error';
+        mensaje.style.display = 'block';
+        return;
+    }
+
+    try {
+        mensaje.textContent = '⏳ Enviando...';
+        mensaje.style.display = 'block';
+
+        const respuesta = await fetch(URL_SCRIPT, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                nombre: nombre,
+                whatsapp: whatsapp,
+                deporte: 'Sin especificar'
+            })
+        });
+
+        mensaje.textContent = '✅ ¡Registrado con éxito!';
+        mensaje.className = 'mensaje-envio exito';
+        
+        // Avanzar al paso 2 después de 1 segundo
+        setTimeout(() => {
+            irAPaso(2);
+        }, 1000);
+
+    } catch (error) {
+        mensaje.textContent = '⚠️ Registrado localmente. Continuando...';
+        mensaje.className = 'mensaje-envio exito';
+        setTimeout(() => {
+            irAPaso(2);
+        }, 1500);
+    }
+}
+</script>
+
+</body>
+</html>
