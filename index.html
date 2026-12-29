@@ -52,24 +52,105 @@
       padding: 6px 10px; border-radius: 999px;
       background: var(--surface-2); border: 1px solid var(--border); font-size: 13px;
     }
-    .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
-    .day-btn {
-      padding: 8px 0; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface-2); color: var(--text); font-size: 12px; cursor: pointer;
+    .status-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0;
     }
-    .day-btn.active { background: var(--accent); border-color: var(--accent-bright); color: #fff; }
+    .confirm-footer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
     .cal-cell {
+      position: relative;
       min-height: 46px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--surface-2); display: flex; flex-direction: column;
       align-items: center; justify-content: center; font-size: 12px; cursor: pointer;
     }
     .cal-cell.train { border-color: var(--accent); background: rgba(31, 122, 62, 0.22); }
-    .cal-cell.past { opacity: 0.45; text-decoration: line-through; }
+    .cal-cell.past {
+      opacity: 0.65;
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+      text-decoration: line-through;
+      text-decoration-color: var(--danger);
+      text-decoration-thickness: 2px;
+    }
     .cal-cell.today { outline: 1.5px solid var(--accent-bright); }
-    .habit-box {
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; text-align: center; margin: 10px 0;
+    .legend-panel {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .red-x-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--danger);
+      font-weight: 700;
+    }
+    .red-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--danger);
+      display: inline-block;
+    }
+    .green-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--accent-bright);
+      display: inline-block;
+    }
+    .square-tiles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .square-tile {
+      aspect-ratio: 1 / 1;
+      max-height: 136px;
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+    }
+    .square-tile.pdf-tile {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: linear-gradient(180deg, rgba(31, 122, 62, 0.22), var(--surface));
+    }
+    .square-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
     }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.78);
@@ -83,9 +164,9 @@
     th, td { border: 1px solid #d1d5db; padding: 7px 8px; text-align: left; }
     .bar { height: 10px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 6px 0 12px; }
     .bar > div { height: 100%; background: #1f7a3e; }
-    input, select {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text); margin-top: 6px;
+    input {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text); margin-top: 8px;
     }
     @media print {
       body > *:not(#printArea) { display: none !important; }
@@ -106,56 +187,11 @@
     <!-- Portada -->
     <section id="screenWelcome" class="card">
       <h2 style="margin:0 0 6px;">Marea Grande</h2>
-      <p class="muted" style="margin:0 0 14px;">Entrá directo con tu cuenta o agregá un Gmail para respaldar tu progreso.</p>
+      <p class="muted" style="margin:0 0 14px;">Tu progreso queda guardado en la nube con tu cuenta de Google.</p>
       <div style="display:flex;flex-direction:column;gap:8px;">
-        <button class="btn btn-primary" onclick="loginMarea()">Entrar como Marea</button>
-        <button class="btn" onclick="openAccountPicker()">Cuenta de Google / + Agregar cuenta</button>
-        <button class="btn" onclick="startWizard()">Empezar encuesta (4 pasos)</button>
-        <button class="btn" id="btnInstall" onclick="installPWA()">Instalar en el celular</button>
-      </div>
-    </section>
-
-    <!-- Wizard 4 pasos -->
-    <section id="screenWizard" class="card hidden">
-      <div class="row" style="margin-bottom:10px;">
-        <strong id="wizardTitle">Paso 1 de 4</strong>
-        <button class="btn btn-sm" onclick="showDashboard()">Ir al panel</button>
-      </div>
-
-      <div id="step1">
-        <label class="muted">Nombre o cuenta activa</label>
-        <input id="wizUser" placeholder="Ej: Marea" />
-        <button class="btn" style="margin-top:8px;" onclick="openAccountPicker()">Elegir / + Agregar Gmail</button>
-      </div>
-
-      <div id="step2" class="hidden">
-        <label class="muted">Deporte principal</label>
-        <select id="wizSportSelect">
-          <option value="Rugby|🏉">Rugby</option>
-          <option value="Fútbol|⚽">Fútbol</option>
-          <option value="Básquet|🏀">Básquet</option>
-          <option value="Hockey|🏑">Hockey</option>
-        </select>
-        <div class="row" style="margin-top:8px;">
-          <input id="customSportName" placeholder="Otro deporte (opcional)" style="margin-top:0;" />
-          <input id="customSportLogo" placeholder="Logo" value="🏋️" style="width:76px;margin-top:0;text-align:center;" />
-        </div>
-        <div class="days-grid" id="wizDays"></div>
-      </div>
-
-      <div id="step3" class="hidden">
-        <p class="muted" style="margin:0 0 8px;">Microhábitos activos (sin vasos de agua):</p>
-        <div id="wizHabitsList" style="display:flex;flex-direction:column;gap:6px;"></div>
-      </div>
-
-      <div id="step4" class="hidden">
-        <p class="muted" id="wizSummary"></p>
-        <button class="btn btn-primary" onclick="finishWizard()">Guardar y sincronizar</button>
-      </div>
-
-      <div class="row" style="margin-top:12px;">
-        <button class="btn btn-sm" onclick="prevStep()">Atrás</button>
-        <button class="btn btn-primary btn-sm" id="btnNextStep" onclick="nextStep()">Siguiente</button>
+        <button class="btn btn-primary" onclick="openGoogleModal('start')">Empezar con cuenta de Google</button>
+        <button class="btn" onclick="installPWA()">Instalar en el celular</button>
+        <button class="btn" onclick="openGoogleModal('login')">Ya tengo cuenta de Google</button>
       </div>
     </section>
 
@@ -164,67 +200,107 @@
       <div class="card row">
         <div>
           <strong id="dashAccount">Marea</strong>
-          <div class="muted" id="dashSyncStatus">Sincronizado localmente</div>
+          <div class="muted" id="dashSyncStatus">Nube vinculada</div>
         </div>
-        <button class="btn btn-sm" onclick="openAccountPicker()">Cambiar</button>
+        <button class="btn btn-sm" onclick="openGoogleModal('login')">Cambiar cuenta</button>
       </div>
 
+      <!-- 1. Calendario arriba del todo -->
+      <div class="card">
+        <div class="row">
+          <strong id="calTitle">Calendario</strong>
+          <span class="badge" id="calPercent">0%</span>
+        </div>
+        <div id="legendPanel" class="legend-panel hidden">
+          <div class="legend-item">
+            <span class="red-x-dot">✕ <span class="red-dot"></span></span>
+            <span>Días antes de que te registres (tachados en rojo, no cuentan en el %)</span>
+          </div>
+          <div class="legend-item">
+            <span class="green-dot"></span>
+            <span>Días de entrenamiento agendados</span>
+          </div>
+          <div class="legend-item">
+            <span class="badge" style="padding:2px 7px;font-size:11px;">Hoy</span>
+            <span>Día actual</span>
+          </div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <p class="muted" id="calDetail" style="margin:10px 0 0;">Tocá un día para ver su estado.</p>
+      </div>
+
+      <!-- 2. Entrenamiento -->
       <div class="card">
         <div class="row">
           <strong>¿Fuiste a entrenar hoy?</strong>
           <span class="badge" id="todayTag">Hoy</span>
         </div>
-        <div id="trainStatusBanner" class="habit-box" style="text-align:left;"></div>
+        <div id="trainBanner" class="status-box"></div>
         <div class="row">
-          <button class="btn btn-primary" id="btnTrainYes" onclick="logTraining(true)">✓ Sí, fui</button>
-          <button class="btn" id="btnTrainNo" onclick="logTraining(false)">✕ No fui</button>
+          <button class="btn" id="btnTrainYes" onclick="selectTrainingChoice(true)">✓ Sí, fui</button>
+          <button class="btn" id="btnTrainNo" onclick="selectTrainingChoice(false)">✕ No fui</button>
+        </div>
+        <div class="confirm-footer">
+          <button class="btn btn-primary" onclick="confirmTrainingRecord()">Cumplí · Confirmar registro</button>
+          <div class="muted" id="trainConfirmMsg">Pendiente de confirmar hoy.</div>
         </div>
       </div>
 
+      <!-- 3. Microhábitos -->
       <div class="card">
         <div class="row">
           <strong>¿Cumpliste este microhábito?</strong>
           <span class="muted" id="habitCounter">1/4</span>
         </div>
-        <div class="habit-box">
+        <div class="status-box" style="text-align:center;">
           <div class="muted" id="habitDayLabel">Día libre</div>
           <div style="font-size:16px;font-weight:700;margin:4px 0;" id="habitTitle"></div>
           <div class="muted" id="habitNote"></div>
         </div>
         <div class="row">
           <button class="btn btn-sm" onclick="moveHabit(-1)">‹</button>
-          <button class="btn btn-primary btn-sm" onclick="logHabit(true)">✓ Cumplí</button>
-          <button class="btn btn-sm" onclick="logHabit(false)">✕ No</button>
+          <button class="btn btn-sm" id="btnHabitYes" onclick="selectHabitChoice(true)">✓ Cumplí</button>
+          <button class="btn btn-sm" id="btnHabitNo" onclick="selectHabitChoice(false)">✕ No</button>
           <button class="btn btn-sm" onclick="moveHabit(1)">›</button>
         </div>
-      </div>
-
-      <div class="card">
-        <div class="row">
-          <strong id="calTitle">Calendario</strong>
-          <span class="badge" id="calPercent">0%</span>
+        <div class="confirm-footer">
+          <button class="btn btn-primary" onclick="confirmHabitRecord()">Cumplí · Confirmar registro</button>
+          <div class="muted" id="habitConfirmMsg">Tocá una opción y confirmá el registro.</div>
         </div>
-        <div class="cal-grid" id="calGrid"></div>
-        <p class="muted" id="calDetail" style="margin:10px 0 0;">Tocá un día para ver su estado.</p>
       </div>
 
-      <div class="card row">
-        <button class="btn btn-primary" onclick="openBulletin()">Boletín PDF (7 días hábiles)</button>
-        <button class="btn btn-sm" onclick="startWizard()">Editar</button>
+      <!-- 4. Boletín PDF y Referencias al final del todo -->
+      <div class="square-tiles">
+        <button class="square-tile pdf-tile" onclick="openBulletin()">
+          <div class="square-icon">📄</div>
+          <div>
+            <strong style="display:block;font-size:15px;">Boletín PDF</strong>
+            <span class="muted" id="pdfTileSub">Cada 7 días hábiles</span>
+          </div>
+        </button>
+        <button class="square-tile" onclick="toggleLegend()">
+          <div class="square-icon">🧭</div>
+          <div>
+            <strong style="display:block;font-size:15px;">Referencias</strong>
+            <span class="muted">Ver códigos del mes</span>
+          </div>
+        </button>
       </div>
     </section>
   </div>
 
-  <!-- Selector de cuentas Gmail -->
-  <div id="accountModal" class="modal-backdrop hidden">
-    <div class="card" style="width:100%;max-width:380px;">
-      <div class="row" style="margin-bottom:10px;">
-        <strong>Elegir cuenta</strong>
-        <button class="btn btn-sm" onclick="closeAccountPicker()">✕</button>
+  <!-- Modal Seleccionar / Vincular cuenta de Google -->
+  <div id="googleModal" class="modal-backdrop hidden">
+    <div class="card" style="width:100%;max-width:390px;">
+      <div class="row" style="margin-bottom:6px;">
+        <strong id="googleModalTitle">Seleccionar tu cuenta de Google</strong>
+        <button class="btn btn-sm" onclick="closeGoogleModal()">✕</button>
       </div>
-      <div id="accountList" style="display:flex;flex-direction:column;gap:6px;"></div>
-      <input id="newGmailInput" placeholder="nombre@gmail.com" />
-      <button class="btn btn-primary" style="margin-top:8px;" onclick="addGmailAccount()">+ Agregar cuenta</button>
+      <p class="muted" style="margin:0 0 8px;">Si este Gmail ya se registró en otro dispositivo, recuperamos tu historial desde la nube.</p>
+      <div id="savedAccountsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <input id="gmailInput" type="email" placeholder="tu-correo@gmail.com" />
+      <button class="btn btn-primary" style="margin-top:10px;" onclick="submitGoogleAccount()">Continuar con Google</button>
+      <div class="muted" id="googleModalStatus" style="margin-top:8px;"></div>
     </div>
   </div>
 
@@ -266,9 +342,8 @@
 
   <script>
     const CONFIG = {
-      GITHUB_PAGES_URL: "https://pertecararifrancisco-lgtm.github.io/MAREA-GRANDE/",
-      LEGACY_SCRIPT_URL: "", // Pegá aquí la URL de tu Web App de Google Apps Script si querés sync remoto
-      STORAGE_KEY: "marea_grande_v1"
+      LEGACY_SCRIPT_URL: "", // Misma URL /exec de tu Google Apps Script
+      STORAGE_KEY: "marea_grande_cloud_v1"
     };
 
     const DAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -282,273 +357,211 @@
     const todayKey = (d = new Date()) =>
       `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-    function migrateLegacyState() {
-      const existing = localStorage.getItem(CONFIG.STORAGE_KEY);
-      if (existing) return JSON.parse(existing);
-
-      const legacyKeys = ["marea_grande_state", "marea_state", "marea_attendance_log", "marea_habits_log"];
-      const legacySnapshot = {};
-      legacyKeys.forEach((k) => {
-        const raw = localStorage.getItem(k);
-        if (raw) legacySnapshot[k] = raw;
-      });
-
-      const base = {
-        account: "Marea",
-        accounts: ["Marea"],
-        sportName: "Rugby",
-        sportLogo: "🏉",
-        trainDays: [2, 4], // Mar, Jue por defecto
-        selectedHabits: HABITS.map((h) => h.id),
-        registeredAt: todayKey(),
-        lastBulletinAt: null,
-        trainingLog: {}, // { 'YYYY-MM-DD': true/false }
-        habitsLog: {},   // { 'YYYY-MM-DD': { habitId: true/false } }
-        legacySnapshot
-      };
-      localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(base));
-      return base;
+    let audioCtx = null;
+    function playTick(count = 3) {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        for (let i = 0; i < count; i++) {
+          const t = audioCtx.currentTime + i * 0.075;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(920, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(0.08, t + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.05);
+        }
+      } catch (_) {}
     }
 
-    let state = migrateLegacyState();
-    let wizardStep = 1;
+    function loadCache() {
+      const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+      return {
+        email: "",
+        accounts: [],
+        sportName: "Rugby",
+        sportLogo: "🏉",
+        trainDays: [2, 4],
+        registeredAt: todayKey(),
+        lastBulletinAt: null,
+        trainingLog: {},
+        habitsLog: {}
+      };
+    }
+
+    let state = loadCache();
+    let pendingTrainChoice = null;
+    let pendingHabitChoice = null;
     let habitIdx = 0;
     let deferredPrompt = null;
 
-    function saveState(syncRemote = true) {
+    function saveCache() {
       localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(state));
-      if (syncRemote && CONFIG.LEGACY_SCRIPT_URL) {
-        fetch(CONFIG.LEGACY_SCRIPT_URL, {
+    }
+
+    async function syncCloudSave() {
+      saveCache();
+      if (!CONFIG.LEGACY_SCRIPT_URL || !state.email) return;
+      try {
+        await fetch(CONFIG.LEGACY_SCRIPT_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            source: "MAREA-GRANDE",
-            account: state.account,
-            sportName: state.sportName,
-            trainDays: state.trainDays,
-            trainingLog: state.trainingLog,
-            habitsLog: state.habitsLog
-          })
-        }).catch(() => {});
+          body: JSON.stringify({ action: "save_profile", email: state.email, profile: state })
+        });
+        document.getElementById("dashSyncStatus").textContent = "Guardado en la nube · " + state.email;
+      } catch (_) {
+        document.getElementById("dashSyncStatus").textContent = "Guardado local (reintentando nube)";
       }
     }
 
-    function isScheduledDay(dateObj) {
-      return state.trainDays.includes(dateObj.getDay());
+    async function fetchCloudProfile(email) {
+      if (!CONFIG.LEGACY_SCRIPT_URL) return null;
+      const url = `${CONFIG.LEGACY_SCRIPT_URL}?action=get&email=${encodeURIComponent(email)}`;
+      const res = await fetch(url, { method: "GET" });
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data && data.profile ? data.profile : null;
     }
 
-    function businessDaysSince(isoDate) {
-      if (!isoDate) return 99;
-      const [y, m, d] = isoDate.split("-").map(Number);
-      const start = new Date(y, m - 1, d);
-      const end = new Date();
-      end.setHours(0, 0, 0, 0);
-      if (start >= end) return 0;
-      let count = 0;
-      const cur = new Date(start);
-      while (cur < end) {
-        cur.setDate(cur.getDate() + 1);
-        const dow = cur.getDay();
-        if (dow >= 1 && dow <= 5) count++;
+    function toggleLegend() {
+      playTick(1);
+      const panel = document.getElementById("legendPanel");
+      panel.classList.toggle("hidden");
+      if (!panel.classList.contains("hidden")) {
+        document.getElementById("calTitle").scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
-      return count;
     }
 
-    function loginMarea() {
-      state.account = "Marea";
-      if (!state.accounts.includes("Marea")) state.accounts.unshift("Marea");
-      saveState(false);
-      showDashboard();
-    }
-
-    function openAccountPicker() {
-      const list = document.getElementById("accountList");
+    function openGoogleModal(mode) {
+      document.getElementById("googleModalTitle").textContent =
+        mode === "login" ? "Seleccionar tu cuenta de Google" : "Empezar con cuenta de Google";
+      document.getElementById("googleModalStatus").textContent = "";
+      const list = document.getElementById("savedAccountsList");
       list.innerHTML = "";
       state.accounts.forEach((acc) => {
-        const btn = document.createElement("button");
-        btn.className = "btn";
-        btn.textContent = acc === state.account ? `${acc} (activa)` : acc;
-        btn.onclick = () => {
-          state.account = acc;
-          saveState(false);
-          closeAccountPicker();
-          renderAll();
-        };
-        list.appendChild(btn);
-      });
-      document.getElementById("accountModal").classList.remove("hidden");
-    }
-
-    function closeAccountPicker() {
-      document.getElementById("accountModal").classList.add("hidden");
-    }
-
-    function addGmailAccount() {
-      const input = document.getElementById("newGmailInput");
-      const mail = input.value.trim().toLowerCase();
-      if (!mail || !mail.includes("@")) return;
-      if (!state.accounts.includes(mail)) state.accounts.push(mail);
-      state.account = mail;
-      input.value = "";
-      saveState(true);
-      closeAccountPicker();
-      renderAll();
-    }
-
-    function startWizard() {
-      wizardStep = 1;
-      document.getElementById("screenWelcome").classList.add("hidden");
-      document.getElementById("screenDash").classList.add("hidden");
-      document.getElementById("screenWizard").classList.remove("hidden");
-      renderWizard();
-    }
-
-    function renderWizard() {
-      document.getElementById("wizardTitle").textContent = `Paso ${wizardStep} de 4`;
-      [1, 2, 3, 4].forEach((n) => document.getElementById(`step${n}`).classList.toggle("hidden", n !== wizardStep));
-      document.getElementById("btnNextStep").classList.toggle("hidden", wizardStep === 4);
-      document.getElementById("wizUser").value = state.account;
-
-      const daysWrap = document.getElementById("wizDays");
-      daysWrap.innerHTML = "";
-      DAYS.forEach((label, idx) => {
         const b = document.createElement("button");
-        b.type = "button";
-        b.className = "day-btn" + (state.trainDays.includes(idx) ? " active" : "");
-        b.textContent = label;
+        b.className = "btn";
+        b.textContent = acc;
         b.onclick = () => {
-          if (state.trainDays.includes(idx)) state.trainDays = state.trainDays.filter((d) => d !== idx);
-          else state.trainDays.push(idx);
-          renderWizard();
+          document.getElementById("gmailInput").value = acc;
+          submitGoogleAccount();
         };
-        daysWrap.appendChild(b);
+        list.appendChild(b);
       });
-
-      const habWrap = document.getElementById("wizHabitsList");
-      habWrap.innerHTML = "";
-      HABITS.forEach((h) => {
-        const checked = state.selectedHabits.includes(h.id);
-        const row = document.createElement("label");
-        row.className = "row";
-        row.style.cssText = "background:var(--surface-2);padding:10px;border-radius:10px;border:1px solid var(--border);";
-        row.innerHTML = `<span>${h.title} <span class="muted">(${h.day})</span></span><input type="checkbox" style="width:auto;margin:0;" ${checked ? "checked" : ""}>`;
-        row.querySelector("input").onchange = (e) => {
-          if (e.target.checked) state.selectedHabits.push(h.id);
-          else state.selectedHabits = state.selectedHabits.filter((id) => id !== h.id);
-        };
-        habWrap.appendChild(row);
-      });
-
-      document.getElementById("wizSummary").textContent =
-        `Cuenta: ${state.account} · Deporte: ${state.sportLogo} ${state.sportName} · Días: ${state.trainDays.map((d) => DAYS[d]).join(", ") || "Ninguno"}`;
+      document.getElementById("googleModal").classList.remove("hidden");
     }
 
-    function nextStep() {
-      if (wizardStep === 1) {
-        const u = document.getElementById("wizUser").value.trim();
-        if (u) {
-          state.account = u;
-          if (!state.accounts.includes(u)) state.accounts.push(u);
-        }
+    function closeGoogleModal() {
+      document.getElementById("googleModal").classList.add("hidden");
+    }
+
+    async function submitGoogleAccount() {
+      const email = document.getElementById("gmailInput").value.trim().toLowerCase();
+      if (!email || !email.includes("@")) {
+        document.getElementById("googleModalStatus").textContent = "Ingresá un Gmail válido.";
+        return;
       }
-      if (wizardStep === 2) {
-        const customName = document.getElementById("customSportName").value.trim();
-        const customLogo = document.getElementById("customSportLogo").value.trim() || "🏋️";
-        if (customName) {
-          state.sportName = customName;
-          state.sportLogo = customLogo;
-        } else {
-          const [name, logo] = document.getElementById("wizSportSelect").value.split("|");
-          state.sportName = name;
-          state.sportLogo = logo;
-        }
+      playTick(2);
+      document.getElementById("googleModalStatus").textContent = "Buscando cuenta en la nube...";
+
+      const remoteProfile = await fetchCloudProfile(email).catch(() => null);
+      if (remoteProfile) {
+        state = { ...state, ...remoteProfile, email };
+        if (!state.accounts.includes(email)) state.accounts.push(email);
+        saveCache();
+      } else {
+        state.email = email;
+        if (!state.accounts.includes(email)) state.accounts.push(email);
+        if (!state.registeredAt) state.registeredAt = todayKey();
+        await syncCloudSave();
       }
-      wizardStep = Math.min(4, wizardStep + 1);
-      renderWizard();
-    }
 
-    function prevStep() {
-      wizardStep = Math.max(1, wizardStep - 1);
-      renderWizard();
-    }
-
-    function finishWizard() {
-      saveState(true);
+      closeGoogleModal();
       showDashboard();
     }
 
     function showDashboard() {
       document.getElementById("screenWelcome").classList.add("hidden");
-      document.getElementById("screenWizard").classList.add("hidden");
       document.getElementById("screenDash").classList.remove("hidden");
       renderAll();
     }
 
-    function logTraining(attended) {
-      const now = new Date();
-      if (!isScheduledDay(now)) {
-        renderTrainingCard(true);
-        return;
-      }
-      state.trainingLog[todayKey(now)] = attended;
-      saveState(true);
-      renderAll();
+    function isScheduledDay(dt) {
+      return state.trainDays.includes(dt.getDay());
     }
 
-    function renderTrainingCard(forceNotScheduledMsg = false) {
+    function selectTrainingChoice(val) {
+      playTick(1);
+      pendingTrainChoice = val;
+      document.getElementById("btnTrainYes").classList.toggle("btn-primary", val === true);
+      document.getElementById("btnTrainNo").classList.toggle("btn-primary", val === false);
+      document.getElementById("trainConfirmMsg").textContent =
+        val ? "Listo para confirmar: Sí, fui." : "Listo para confirmar: No fui.";
+    }
+
+    async function confirmTrainingRecord() {
+      playTick(3);
       const now = new Date();
-      const scheduled = isScheduledDay(now);
       const key = todayKey(now);
-      const banner = document.getElementById("trainStatusBanner");
-      document.getElementById("todayTag").textContent = `${DAYS[now.getDay()]} · ${state.sportLogo} ${state.sportName}`;
-
-      if (!scheduled) {
-        banner.innerHTML = forceNotScheduledMsg
-          ? `<strong>No, hoy no te toca entrenar.</strong><div class="muted">Cumplí tus microhábitos saludables; no suma asistencia al PDF.</div>`
-          : `<strong>✕ Hoy no te toca entrenar</strong><div class="muted">Día libre: cumplí tus microhábitos saludables.</div>`;
+      if (!isScheduledDay(now)) {
+        document.getElementById("trainConfirmMsg").textContent =
+          "No, hoy no te toca entrenar. Cumplí tus microhábitos saludables.";
         return;
       }
-
-      const logged = state.trainingLog[key];
-      if (logged === true) banner.innerHTML = `<strong>✓ Asistencia confirmada</strong><div class="muted">Entrenamiento de ${state.sportName} registrado para el PDF.</div>`;
-      else if (logged === false) banner.innerHTML = `<strong>✕ Falta registrada</strong><div class="muted">Hoy no se computa asistencia.</div>`;
-      else banner.innerHTML = `<strong>Hoy entrenás ${state.sportLogo} ${state.sportName}</strong><div class="muted">Confirmá tu asistencia del día.</div>`;
+      const attended = pendingTrainChoice === null ? true : pendingTrainChoice;
+      state.trainingLog[key] = attended;
+      await syncCloudSave();
+      document.getElementById("trainConfirmMsg").textContent =
+        attended ? "Confirmado: cumpliste el entrenamiento de hoy." : "Confirmado: falta registrada hoy.";
+      renderCalendar();
     }
 
-    function activeHabits() {
-      const list = HABITS.filter((h) => state.selectedHabits.includes(h.id));
-      return list.length ? list : HABITS;
+    function selectHabitChoice(val) {
+      playTick(1);
+      pendingHabitChoice = val;
+      document.getElementById("btnHabitYes").classList.toggle("btn-primary", val === true);
+      document.getElementById("btnHabitNo").classList.toggle("btn-primary", val === false);
+      document.getElementById("habitConfirmMsg").textContent =
+        val ? "Listo para confirmar: Cumplí." : "Listo para confirmar: No cumplí.";
+    }
+
+    async function confirmHabitRecord() {
+      playTick(3);
+      const now = new Date();
+      const key = todayKey(now);
+      const h = HABITS[habitIdx % HABITS.length];
+      const done = pendingHabitChoice === null ? true : pendingHabitChoice;
+      state.habitsLog[key] = state.habitsLog[key] || {};
+      state.habitsLog[key][h.id] = done;
+      await syncCloudSave();
+      document.getElementById("habitConfirmMsg").textContent =
+        done ? `Confirmado: cumpliste "${h.title}".` : `Confirmado: no cumpliste "${h.title}".`;
     }
 
     function moveHabit(delta) {
-      const list = activeHabits();
-      habitIdx = (habitIdx + delta + list.length) % list.length;
-      renderHabitCard();
-    }
-
-    function logHabit(done) {
-      const now = new Date();
-      const key = todayKey(now);
-      const list = activeHabits();
-      const current = list[habitIdx];
-      state.habitsLog[key] = state.habitsLog[key] || {};
-      state.habitsLog[key][current.id] = done;
-      saveState(true);
+      playTick(1);
+      habitIdx = (habitIdx + delta + HABITS.length) % HABITS.length;
+      pendingHabitChoice = null;
+      document.getElementById("btnHabitYes").classList.remove("btn-primary");
+      document.getElementById("btnHabitNo").classList.remove("btn-primary");
       renderHabitCard();
     }
 
     function renderHabitCard() {
       const now = new Date();
       const scheduled = isScheduledDay(now);
-      const list = activeHabits();
-      const h = list[habitIdx % list.length];
-      const saved = (state.habitsLog[todayKey(now)] || {})[h.id];
-      document.getElementById("habitCounter").textContent = `${(habitIdx % list.length) + 1}/${list.length}`;
-      document.getElementById("habitDayLabel").textContent = `Día sugerido: ${h.day}` + (scheduled ? " · (Hoy entrenás: no suma al % del PDF)" : "");
+      const h = HABITS[habitIdx % HABITS.length];
+      document.getElementById("habitCounter").textContent = `${habitIdx + 1}/${HABITS.length}`;
+      document.getElementById("habitDayLabel").textContent =
+        `Día sugerido: ${h.day}` + (scheduled ? " · (Hoy entrenás: no suma al % del PDF)" : "");
       document.getElementById("habitTitle").textContent = h.title;
-      document.getElementById("habitNote").textContent =
-        saved === undefined ? h.note : `${h.note} · Último: ${saved ? "Cumplido" : "No cumplido"}`;
+      document.getElementById("habitNote").textContent = h.note;
     }
 
     function renderCalendar() {
@@ -563,113 +576,100 @@
 
       const grid = document.getElementById("calGrid");
       grid.innerHTML = "";
-
-      let scheduledCount = 0;
-      let attendedCount = 0;
+      let sched = 0, att = 0;
 
       for (let d = 1; d <= daysInMonth; d++) {
-        const dateObj = new Date(year, month, d);
-        const key = todayKey(dateObj);
-        const isPastBeforeReg = key < state.registeredAt;
-        const isTrain = isScheduledDay(dateObj);
-
-        if (!isPastBeforeReg && key <= todayStr && isTrain) {
-          scheduledCount++;
-          if (state.trainingLog[key] === true) attendedCount++;
+        const dt = new Date(year, month, d);
+        const key = todayKey(dt);
+        const beforeReg = key < state.registeredAt;
+        const isTrain = isScheduledDay(dt);
+        if (!beforeReg && key <= todayStr && isTrain) {
+          sched++;
+          if (state.trainingLog[key] === true) att++;
         }
-
         const cell = document.createElement("div");
         cell.className = "cal-cell" +
           (isTrain ? " train" : "") +
-          (isPastBeforeReg ? " past" : "") +
+          (beforeReg ? " past" : "") +
           (key === todayStr ? " today" : "");
-        cell.innerHTML = `<span>${d}</span><span style="font-size:10px;">${isTrain ? state.sportLogo : "·"}</span>`;
+        cell.innerHTML = `<span>${d}</span><span style="font-size:10px;">${beforeReg ? "✕" : (isTrain ? state.sportLogo : "·")}</span>`;
         cell.onclick = () => {
-          const detail = document.getElementById("calDetail");
-          if (isPastBeforeReg) {
-            detail.textContent = `Día ${d}: anterior a tu registro (excluido del porcentaje).`;
-          } else if (isTrain) {
-            detail.textContent = `Hoy entrenás ${state.sportLogo} ${state.sportName}.`;
-          } else {
-            detail.textContent = `Hoy no te toca nada, cumplí tus hábitos saludables.`;
-          }
+          document.getElementById("calDetail").textContent = beforeReg
+            ? `Día ${d}: tachado en rojo (antes de tu registro).`
+            : isTrain
+              ? `Hoy entrenás ${state.sportLogo} ${state.sportName}.`
+              : "Hoy no te toca nada, cumplí tus hábitos saludables.";
         };
         grid.appendChild(cell);
       }
-
-      const pct = scheduledCount ? Math.round((attendedCount / scheduledCount) * 100) : 0;
-      document.getElementById("calPercent").textContent = `${pct}%`;
+      document.getElementById("calPercent").textContent = `${sched ? Math.round((att / sched) * 100) : 0}%`;
     }
 
-    function computePdfMetrics() {
+    function businessDaysSince(isoDate) {
+      if (!isoDate) return 99;
+      const [y, m, d] = isoDate.split("-").map(Number);
+      const start = new Date(y, m - 1, d);
+      const end = new Date();
+      end.setHours(0, 0, 0, 0);
+      let count = 0;
+      const cur = new Date(start);
+      while (cur < end) {
+        cur.setDate(cur.getDate() + 1);
+        if (cur.getDay() >= 1 && cur.getDay() <= 5) count++;
+      }
+      return count;
+    }
+
+    function openBulletin() {
+      playTick(2);
       const now = new Date();
       const todayStr = todayKey(now);
       const year = now.getFullYear();
       const month = now.getMonth();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-      let schedDays = 0;
-      let attDays = 0;
-      let validHabitChecks = 0;
-      let validHabitDone = 0;
-      let ignoredHabitOnTrainDay = 0;
-
+      let sched = 0, att = 0, habTotal = 0, habOk = 0, ignored = 0;
       for (let d = 1; d <= daysInMonth; d++) {
         const dt = new Date(year, month, d);
         const key = todayKey(dt);
         if (key < state.registeredAt || key > todayStr) continue;
         const isTrain = isScheduledDay(dt);
         if (isTrain) {
-          schedDays++;
-          if (state.trainingLog[key] === true) attDays++;
+          sched++;
+          if (state.trainingLog[key] === true) att++;
         }
-        const dayHabits = state.habitsLog[key] || {};
-        Object.values(dayHabits).forEach((val) => {
-          if (isTrain) {
-            if (val === true) ignoredHabitOnTrainDay++;
-          } else {
-            validHabitChecks++;
-            if (val === true) validHabitDone++;
-          }
+        Object.values(state.habitsLog[key] || {}).forEach((v) => {
+          if (isTrain) { if (v === true) ignored++; }
+          else { habTotal++; if (v === true) habOk++; }
         });
       }
 
-      const attPct = schedDays ? Math.round((attDays / schedDays) * 100) : 0;
-      const habPct = validHabitChecks ? Math.round((validHabitDone / validHabitChecks) * 100) : 0;
+      const attPct = sched ? Math.round((att / sched) * 100) : 0;
+      const habPct = habTotal ? Math.round((habOk / habTotal) * 100) : 0;
       const score = Number((((attPct + habPct) / 200) * 10).toFixed(1));
-
-      return { schedDays, attDays, attPct, habPct, score, ignoredHabitOnTrainDay };
-    }
-
-    function openBulletin() {
-      const m = computePdfMetrics();
-      const refDate = state.lastBulletinAt || state.registeredAt;
-      const bizDays = businessDaysSince(refDate);
+      const bizDays = businessDaysSince(state.lastBulletinAt || state.registeredAt);
       const unlocked = bizDays >= 7;
 
-      document.getElementById("pdfDate").textContent = new Date().toLocaleDateString("es-AR");
-      document.getElementById("pdfUser").textContent = state.account;
+      document.getElementById("pdfDate").textContent = now.toLocaleDateString("es-AR");
+      document.getElementById("pdfUser").textContent = state.email || "Marea";
       document.getElementById("pdfSport").textContent = `${state.sportLogo} ${state.sportName}`;
       document.getElementById("pdfTableBody").innerHTML = `
-        <tr><td>Asistencia</td><td>${m.attPct}%</td><td>${m.attDays}/${m.schedDays} días</td></tr>
-        <tr><td>Microhábitos</td><td>${m.habPct}%</td><td>Días libres</td></tr>
-        <tr><td>Puntuación final</td><td>${m.score} / 10</td><td>${unlocked ? "Habilitado" : `Faltan ${7 - bizDays} días hábiles`}</td></tr>
+        <tr><td>Asistencia</td><td>${attPct}%</td><td>${att}/${sched} días</td></tr>
+        <tr><td>Microhábitos</td><td>${habPct}%</td><td>Días libres</td></tr>
+        <tr><td>Puntuación final</td><td>${score} / 10</td><td>${unlocked ? "Habilitado" : `Faltan ${7 - bizDays} días hábiles`}</td></tr>
       `;
-      document.getElementById("pdfAttPct").textContent = `${m.attPct}%`;
-      document.getElementById("pdfAttBar").style.width = `${m.attPct}%`;
-      document.getElementById("pdfHabPct").textContent = `${m.habPct}%`;
-      document.getElementById("pdfHabBar").style.width = `${m.habPct}%`;
-
+      document.getElementById("pdfAttPct").textContent = `${attPct}%`;
+      document.getElementById("pdfAttBar").style.width = `${attPct}%`;
+      document.getElementById("pdfHabPct").textContent = `${habPct}%`;
+      document.getElementById("pdfHabBar").style.width = `${habPct}%`;
       document.getElementById("pdfBreakdown").innerHTML = `
-        <li>Entrenamientos: ${m.attDays} asistencias confirmadas en días agendados.</li>
-        <li>Microhábitos válidos (días sin entrenamiento): ${m.habPct}%.</li>
-        <li>Microhábitos marcados en días de entrenamiento (excluidos del % del PDF): ${m.ignoredHabitOnTrainDay}.</li>
+        <li>Entrenamientos: ${att} asistencias confirmadas en días agendados.</li>
+        <li>Microhábitos válidos (días sin entrenamiento): ${habPct}%.</li>
+        <li>Microhábitos marcados en días de entrenamiento (excluidos del %): ${ignored}.</li>
       `;
-
-      const printBtn = document.getElementById("btnPrintPdf");
-      printBtn.disabled = !unlocked;
-      printBtn.textContent = unlocked ? "Imprimir / Guardar PDF" : `Bloqueado (${7 - bizDays}d hábiles)`;
-
+      const btn = document.getElementById("btnPrintPdf");
+      btn.disabled = !unlocked;
+      btn.textContent = unlocked ? "Imprimir / Guardar PDF" : `Bloqueado (${7 - bizDays}d hábiles)`;
       document.getElementById("printArea").classList.remove("hidden");
     }
 
@@ -679,16 +679,22 @@
 
     function printBulletin() {
       state.lastBulletinAt = todayKey();
-      saveState(false);
+      syncCloudSave();
       window.print();
     }
 
     function renderAll() {
+      const now = new Date();
+      const scheduled = isScheduledDay(now);
+      const bizDays = businessDaysSince(state.lastBulletinAt || state.registeredAt);
       document.getElementById("headerSport").textContent = `${state.sportLogo} ${state.sportName}`;
-      document.getElementById("dashAccount").textContent = state.account;
-      document.getElementById("dashSyncStatus").textContent =
-        CONFIG.LEGACY_SCRIPT_URL ? "Sync activo con Apps Script" : "Guardado local (sin panel técnico)";
-      renderTrainingCard(false);
+      document.getElementById("dashAccount").textContent = state.email || "Marea";
+      document.getElementById("pdfTileSub").textContent =
+        bizDays >= 7 ? "Listo para imprimir" : `Faltan ${7 - bizDays}d hábiles`;
+      document.getElementById("todayTag").textContent = `${DAYS[now.getDay()]} · ${state.sportLogo} ${state.sportName}`;
+      document.getElementById("trainBanner").innerHTML = scheduled
+        ? `<strong>Hoy entrenás ${state.sportLogo} ${state.sportName}</strong><div class="muted">Marcá tu asistencia y confirmá abajo.</div>`
+        : `<strong>✕ Hoy no te toca entrenar</strong><div class="muted">Cumplí tus microhábitos saludables.</div>`;
       renderHabitCard();
       renderCalendar();
     }
@@ -699,6 +705,7 @@
     });
 
     function installPWA() {
+      playTick(2);
       if (deferredPrompt) deferredPrompt.prompt();
       else alert("En Android/Chrome: menú ⋮ > Instalar app. En iPhone: Compartir > Agregar a inicio.");
     }
@@ -707,7 +714,7 @@
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
-    renderAll();
+    if (state.email) showDashboard();
   </script>
 </body>
 </html>
