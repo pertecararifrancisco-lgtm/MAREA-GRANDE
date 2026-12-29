@@ -1,48 +1,57 @@
-const MAREA_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbye8UiO3aQZIfEmiqW4pemHpZMLrP7AbxRq8QO5VgKCSn_y4NWtUvYS0pC9ExfpEbyx/exec";
+```javascript
+// Service Worker para MAREA GRANDE (GitHub Pages)
+const CACHE_NAME = 'marea-grande-v1';
+const ASSETS = [
+  './',
+  './index.html',
+  './sw.js'
+];
 
-async function enviarMareaSheet(datos) {
-    if (!MAREA_WEB_APP_URL) return false;
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+  );
+  self.skipWaiting();
+});
 
-    try {
-        await fetch(MAREA_WEB_APP_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: {
-                "Content-Type": "text/plain;charset=utf-8"
-            },
-            body: JSON.stringify({
-                ...datos,
-                timestamp: new Date().toISOString()
-            })
-        });
-        return true;
-    } catch (err) {
-        console.warn("No se pudo enviar a Google Sheets en este intento:", err);
-        return false;
-    }
-}
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
 
-// Enganche seguro al completar la encuesta sin romper nada si ya existe
-(function conectarEncuestaASheet() {
-    const originalCompletar = window.completarRegistroEncuesta;
-    if (typeof originalCompletar !== "function") return;
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
 
-    window.completarRegistroEncuesta = function () {
-        originalCompletar.apply(this, arguments);
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
 
-        try {
-            if (typeof appState !== "undefined" && appState.registered) {
-                enviarMareaSheet({
-                    tipo: "registro_encuesta",
-                    nombre: appState.name || "",
-                    telefono: appState.phone || "",
-                    deporte: appState.sport || "",
-                    diasEntrenamiento: appState.trainingDays || [],
-                    microhabitos: appState.selectedMicrohabits || []
-                });
-            }
-        } catch (err) {
-            console.warn("Error leyendo appState para Sheets:", err);
-        }
-    };
-})();
+  // No cachear llamadas a Google Apps Script ni dominios externos dinámicos
+  if (url.hostname.includes('script.google.com') || url.hostname.includes('script.googleusercontent.com')) {
+    return;
+  }
+
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      const networkFetch = fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200 && url.origin === self.location.origin) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => cached);
+
+      return cached || networkFetch;
+    })
+  );
+});
+```
