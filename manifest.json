@@ -1,28 +1,14 @@
 {
   "name": "Marea Grande",
-  "short_name": "Marea Grande",
-  "description": "Marea Grande es una agenda deportiva pensada para organizar tus partidos, entrenamientos y fechas importantes.",
-  "start_url": "./index.html",
+  "short_name": "Marea",
+  "description": "Agendate y organizate: tu seguimiento deportivo.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#000000",
-  "orientation": "portrait",
-  "categories": [
-    "sports",
-    "utilities"
-  ],
+  "background_color": "#060908",
+  "theme_color": "#060908",
   "icons": [
-    {
-      "src": "https://i.ibb.co/6P26N6R/marea-logo.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "https://i.ibb.co/6P26N6R/marea-logo.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }
