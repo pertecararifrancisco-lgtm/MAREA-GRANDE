@@ -18,8 +18,8 @@
   OneSignalDeferred.push(async function (OneSignal) {
     await OneSignal.init({
       appId: APP_ID,
-      serviceWorkerPath: BASE.replace(/^\//, "") + "push/onesignal/OneSignalSDKWorker.js",
-      serviceWorkerParam: { scope: BASE + "push/onesignal/" }
+      serviceWorkerPath: BASE.replace(/^\//, "") + "OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: BASE }
     });
   });
 
@@ -45,9 +45,16 @@
     OneSignalDeferred.push(async function (OneSignal) { OneSignal.User.addTags(tags); });
   }
 
+  // Vincula la suscripción con el Gmail de la persona, así sus recordatorios la siguen entre dispositivos.
+  function login(externalId) {
+    if (!externalId) return;
+    OneSignalDeferred.push(async function (OneSignal) { OneSignal.login(String(externalId)); });
+  }
+
   function mountButton(container) {
     var el = typeof container === "string" ? document.querySelector(container) : container;
-    if (!el) return;
+    if (!el || el.getAttribute("data-push") === "1") return;
+    el.setAttribute("data-push", "1");
     var b = document.createElement("button");
     b.type = "button";
     b.textContent = "🔔 Activar recordatorios";
@@ -59,5 +66,5 @@
     el.appendChild(b);
   }
 
-  window.MareaPush = { enable: enable, syncTags: syncTags, mountButton: mountButton };
+  window.MareaPush = { enable: enable, syncTags: syncTags, login: login, mountButton: mountButton };
 })();
