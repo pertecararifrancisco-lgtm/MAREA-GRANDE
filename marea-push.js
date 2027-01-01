@@ -1,12 +1,12 @@
 /* Marea Grande - notificaciones push con OneSignal
-   1) El App ID de OneSignal ya está puesto abajo.
-   2) Subí este archivo junto a index.html y agregá en el <head>:  <script src="marea-push.js"></script>
-   3) Llamá a MareaPush.mountButton("#contenedor") donde quieras el botón de activar recordatorios.
-   4) Llamá a MareaPush.syncTags({ sport: "rugby", trainingDays: ["lun","mie","vie"] })
-      cuando el usuario termine la encuesta y cada vez que cambie su deporte o sus días. */
+   Funciona con cualquier versión del index: pide permiso solo y toma el deporte y los días
+   de entreno que la app ya guarda en el celular.
+   Archivos necesarios en la misma carpeta que index.html:  marea-push.js  y  OneSignalSDKWorker.js
+   (el index solo necesita la línea  <script src="marea-push.js"></script>  en el <head>) */
 (function () {
   var APP_ID = "1d4fb8f6-df2f-410d-81c0-ed4df1b89a03";
-  var BASE = "/MAREA-GRANDE/"; // carpeta del sitio en GitHub Pages
+  var BASE = "/MAREA-GRANDE/";              // carpeta del sitio en GitHub Pages
+  var STORAGE_KEY = "marea_grande_cloud_v1"; // donde la app guarda el perfil
   var DAYS = ["dom", "lun", "mar", "mie", "jue", "vie", "sab"];
 
   window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -15,25 +15,7 @@
   s.defer = true;
   document.head.appendChild(s);
 
-  OneSignalDeferred.push(async function (OneSignal) {
-    await OneSignal.init({
-      appId: APP_ID,
-      serviceWorkerPath: BASE.replace(/^\//, "") + "OneSignalSDKWorker.js",
-      serviceWorkerParam: { scope: BASE }
-    });
-  });
-
-  function enable() {
-    return new Promise(function (resolve) {
-      OneSignalDeferred.push(async function (OneSignal) {
-        try { await OneSignal.Notifications.requestPermission(); } catch (e) {}
-        resolve(OneSignal.Notifications.permission);
-      });
-    });
-  }
-
-  // Guarda en OneSignal el deporte y los días de entreno de cada persona,
-  // para poder mandar un recordatorio distinto en días de entreno y en días libres.
+  // Guarda en OneSignal el deporte y los días de entreno para mandar recordatorios distintos
   function syncTags(cfg) {
     var train = (cfg && cfg.trainingDays) || [];
     var tags = { sport: String((cfg && cfg.sport) || "") };
@@ -45,16 +27,28 @@
     OneSignalDeferred.push(async function (OneSignal) { OneSignal.User.addTags(tags); });
   }
 
-  // Vincula la suscripción con el Gmail de la persona, así sus recordatorios la siguen entre dispositivos.
-  function login(externalId) {
-    if (!externalId) return;
-    OneSignalDeferred.push(async function (OneSignal) { OneSignal.login(String(externalId)); });
+  // Lee el perfil que la app ya guarda en el celular (deporte y días de entrenamiento)
+  function syncFromStorage() {
+    try {
+      var st = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (!st) return;
+      var days = (st.trainDays || []).map(function (i) { return DAYS[i]; }).filter(Boolean);
+      syncTags({ sport: st.sportName || "", trainingDays: days });
+    } catch (e) {}
+  }
+
+  function enable() {
+    return new Promise(function (resolve) {
+      OneSignalDeferred.push(async function (OneSignal) {
+        try { await OneSignal.Notifications.requestPermission(); } catch (e) {}
+        resolve(OneSignal.Notifications.permission);
+      });
+    });
   }
 
   function mountButton(container) {
     var el = typeof container === "string" ? document.querySelector(container) : container;
-    if (!el || el.getAttribute("data-push") === "1") return;
-    el.setAttribute("data-push", "1");
+    if (!el) return;
     var b = document.createElement("button");
     b.type = "button";
     b.textContent = "🔔 Activar recordatorios";
@@ -66,5 +60,22 @@
     el.appendChild(b);
   }
 
-  window.MareaPush = { enable: enable, syncTags: syncTags, login: login, mountButton: mountButton };
+  OneSignalDeferred.push(async function (OneSignal) {
+    await OneSignal.init({
+      appId: APP_ID,
+      serviceWorkerPath: BASE.replace(/^\//, "") + "OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: BASE }
+    });
+    syncFromStorage();
+    // Cartel automático de OneSignal para pedir permiso (a los 4 segundos de entrar)
+    try {
+      if (typeof Notification !== "undefined" && Notification.permission === "default") {
+        setTimeout(function () { OneSignal.Slidedown.promptPush(); }, 4000);
+      }
+    } catch (e) {}
+    // Si la persona cambia su deporte o sus días, se vuelve a guardar
+    setInterval(syncFromStorage, 20000);
+  });
+
+  window.MareaPush = { enable: enable, syncTags: syncTags, syncFromStorage: syncFromStorage, mountButton: mountButton };
 })();
